@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="author" content="Rhein-Gymnasium Köln, Fachschaft Informatik; nach Christian Pothmann (cpothmann.de)">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de">
+<title>Exkurs · Die Konsole – Lehrgang Arrays</title>
+<style>
+:root{--blau:#3F7FC1;--orange:#E07B2E;--ink:#111418;--muted:#4d5560;--def:#E6E6E6;--box:#E4E4E4;--hi:#FFD60A;
+  --btn:#2F6AA8;--ok:#1B7F3B;--bad:#B3341F;--okbg:#e3f3e6;--badbg:#fbe3de;--expert:#6b3fa0;--sel:#1a6fd0}
+*{box-sizing:border-box}
+html{position:fixed;inset:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#d5d9de;color:var(--ink);
+  font-family:-apple-system,'Segoe UI',Arial,'Liberation Sans',sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.mono,code{font-family:Menlo,Consolas,'Liberation Mono',monospace}
+code{font-size:.95em;background:#f1f2f4;padding:0 3px;border-radius:3px;white-space:pre}
+.wrap{position:absolute;left:0;top:0;width:1180px;height:820px;background:var(--blau);border-radius:14px;transform-origin:0 0;overflow:hidden}
+.wrap.orange{background:var(--orange)}
+.kopf{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;color:#fff;font-size:15px}
+.karte{position:absolute;top:34px;left:14px;right:14px;bottom:14px;background:#fff;border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
+.inhalt{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 20px 6px}
+.nav{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-top:1px solid #dde1e6}
+.nav .mitte{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;color:var(--muted)}
+.punkte{display:flex;gap:5px}
+.punkte i{width:9px;height:9px;border-radius:50%;background:#cfd4da;display:block}
+.punkte i.th{border-radius:2px}
+.punkte i.erl{background:#9cc3a5}
+.punkte i.akt{background:var(--ink)}
+.nb{min-height:44px;min-width:120px;border:1px solid #8a9099;border-radius:10px;background:#fff;font-size:16px;font-weight:600}
+.nb:disabled{opacity:.35}
+h1{font-size:24px;text-align:center;margin:2px 0 8px;line-height:1.2}
+.badge{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--expert);border-radius:20px;padding:2px 10px;vertical-align:middle;margin-left:8px}
+.badge.typ{background:#7b8490}
+.def{background:var(--def);padding:8px 14px;font-size:19px;line-height:1.32;border-radius:4px}
+.aufg{background:var(--def);padding:7px 14px;font-size:17px;line-height:1.32;border-radius:4px}
+.haupt{flex:1;min-height:0;display:flex;gap:16px;margin-top:10px}
+.links{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;min-height:0}
+.rechts{width:370px;flex:none;display:flex;flex-direction:column;gap:7px;border-left:1px solid #ccd1d7;padding-left:14px;min-height:0;overflow:hidden}
+.rechts.breit{width:430px}
+.rechts.schmal{width:300px}
+.t2{font-weight:700;font-size:17px;margin:0}
+.txt{font-size:17px;line-height:1.35}
+.txt p{margin:0 0 8px}
+.txt ul,.txt ol{margin:0 0 8px;padding-left:22px}
+.txt li{margin-bottom:3px}
+.klein{font-size:14px;color:var(--muted)}
+/* Wort testen / Weg */
+input.t,textarea.t{font-family:Menlo,Consolas,'Liberation Mono',monospace;font-size:17px;border:1px solid #8a9099;border-radius:6px;padding:6px 10px;width:100%}
+input.t{min-height:44px}
+textarea.t{resize:none;line-height:1.35}
+textarea.notiz{font-family:inherit;font-size:16px}
+.zeile{display:flex;gap:6px;align-items:center}
+.b{min-height:44px;min-width:44px;padding:0 12px;border:1px solid #8a9099;border-radius:8px;background:#fff;font-size:16px}
+.b.p{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}
+.b.k{min-height:40px;font-size:15px;padding:0 9px}
+.b:disabled{opacity:.4}
+.erg{font-size:16px;font-weight:700;min-height:22px;line-height:1.3}
+.erg.ok{color:var(--ok)} .erg.bad{color:var(--bad)}
+.status{font-size:15px;min-height:40px;line-height:1.3;color:#222}
+.bsp{display:flex;flex-wrap:wrap;gap:6px}
+.bsp button{min-height:40px;border:1px solid #8a9099;border-radius:8px;background:#fff;padding:0 10px;font-family:Menlo,Consolas,monospace;font-size:15px}
+.wahl button{max-width:100%;word-break:break-all;text-align:left;white-space:normal}
+.bsp button.akt{box-shadow:inset 0 0 0 3px var(--hi)}
+/* Quiz */
+.qliste{display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.qz{display:flex;align-items:center;gap:6px;border:1px solid #c5cad1;border-radius:8px;padding:2px 6px;min-height:46px}
+.qz .w{flex:1;font-family:Menlo,Consolas,monospace;font-size:16px;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.qz .lab{font-family:inherit;font-weight:700;margin-right:6px}
+.qz .ja,.qz .nein{min-width:44px;min-height:40px;border-radius:8px;border:1px solid #8a9099;background:#fff;font-weight:700;font-size:18px}
+.qz.richtig{background:var(--okbg);border-color:#8fc39a}
+.qz.falsch{background:var(--badbg);border-color:#e0a294}
+.qz .gew{box-shadow:inset 0 0 0 3px #333}
+.qz .weg{min-height:40px;border:none;background:none;color:var(--btn);font-size:14px;text-decoration:underline}
+.warum{font-size:14px;color:#333;margin:-2px 0 2px 8px;line-height:1.3}
+.punkte2{font-weight:700;font-size:16px}
+.ab.richtig{background:var(--okbg)} .ab.falsch{background:var(--badbg)}
+/* Klappen */
+.klappe{border:1px solid #c5cad1;border-radius:8px;padding:6px 10px;font-size:16px;line-height:1.35;background:#fafbfc}
+.klappe b.k{color:var(--orange)}
+.loesung{border:2px solid var(--orange);border-radius:8px;padding:8px 12px;font-size:16px;line-height:1.38;background:#fff8f2;overflow:auto}
+.loesung p{margin:0 0 6px}
+.loesung ul{margin:0 0 6px;padding-left:20px}
+.werkzeug{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.werkzeug .b{min-height:42px;font-size:14px;padding:0 8px}
+.werkzeug input.t{width:150px;min-height:42px;font-size:16px}
+.seg{display:inline-flex;border:1px solid #8a9099;border-radius:8px;overflow:hidden}
+.seg button{min-height:42px;border:none;background:#fff;padding:0 8px;font-size:14px}
+.seg button.an{background:#333;color:#fff}
+.auswahl{font-size:14px;color:var(--muted);min-height:18px}
+.gut{color:var(--ok);font-weight:700} .schlecht{color:var(--bad);font-weight:700}
+.fehlerbox{color:var(--bad);font-size:14px}
+.reiter{display:flex;gap:4px}
+.reiter button{min-height:40px;border:1px solid #8a9099;border-radius:8px 8px 0 0;background:#f2f3f5;padding:0 12px;font-size:15px}
+.reiter button.an{background:#fff;font-weight:700;border-bottom-color:#fff}
+/* MC */
+.mc{display:flex;flex-direction:column;gap:5px;overflow:auto}
+.mcf{border:1px solid #c5cad1;border-radius:8px;padding:4px 10px}
+.mcf .f{font-weight:600;font-size:16px;margin-bottom:3px}
+.mcf .opts{display:flex;flex-wrap:wrap;gap:6px}
+.mcf .opts button{min-height:40px;border:1px solid #8a9099;border-radius:8px;background:#fff;padding:0 10px;font-size:15px}
+.mcf .opts button.richtig{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.mcf .opts button.falsch{background:var(--badbg);border-color:var(--bad)}
+.mcf .erk{font-size:14px;margin-top:4px}
+.uebersicht{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.uebersicht a{display:block;border:2px solid var(--blau);border-radius:12px;padding:10px 14px;color:inherit;text-decoration:none;min-height:44px}
+.uebersicht a b{font-size:18px}
+.uebersicht a span{display:block;font-size:15px;color:var(--muted);margin-top:3px}
+.uebersicht a span.badge{display:inline-block;color:#fff;margin-top:0}
+.uebersicht a.exp{border-color:var(--expert)}
+.quelle{font-size:12px;color:#7b8490;text-align:right}
+.hoch{position:fixed;left:0;right:0;bottom:0;background:#222;color:#fff;font-size:14px;text-align:center;padding:4px;display:none}
+@media (orientation:portrait){.hoch{display:block}}
+
+
+/* ===== Arrays-Lehrgang ===== */
+.kopf .lz{font-size:12px;opacity:.85}
+.nb.ton{min-width:44px}
+.cfeld{border:1px solid #888;border-radius:6px;background:#fff;padding:6px 0;font-family:Menlo,Consolas,'Liberation Mono',monospace;font-size:16px;line-height:1.42;overflow:hidden;flex:none}
+.cz{display:flex;padding:0 8px 0 0;border-left:5px solid transparent;white-space:pre}
+.cz i{font-style:normal;color:#8a9099;width:30px;text-align:right;margin-right:10px;flex:none;font-size:.82em;line-height:1.75}
+.cz .t{flex:1}
+.cz.an{background:#fff3b8;border-left-color:#e0b400}
+.cz .st{background:var(--hi);border-radius:3px;box-shadow:0 0 0 2px var(--hi)}
+.cz.frei{background:#fff3b8}
+.mk{border-radius:3px;box-shadow:0 0 0 2.5px var(--mf);background:var(--mh)}
+.mk.cond{--mf:#d62828;--mh:rgba(214,40,40,.16)} .mk.init{--mf:#1e9b46;--mh:rgba(30,155,70,.16)} .mk.step{--mf:#1a6fd0;--mh:rgba(26,111,208,.16)}
+.mk.body{--mf:#d9822b;--mh:rgba(217,130,43,.16)} .mk.var{--mf:#9b3fc4;--mh:rgba(155,63,196,.16)} .mk.kw{--mf:#0e8f8f;--mh:rgba(14,143,143,.16)}
+.wahr,.falsch2{font-family:inherit;font-weight:700;font-size:.85em;border-radius:12px;padding:0 9px;margin-left:10px;align-self:center;line-height:1.5}
+.wahr{background:var(--okbg);color:var(--ok)} .falsch2{background:var(--badbg);color:var(--bad)}
+.pz{padding:5px 10px 5px 8px;border-left:5px solid transparent;font-size:17px;line-height:1.3;border-radius:0 6px 6px 0}
+.pz.an{background:var(--hi);border-left-color:#8a6d00}
+.pz .nrm{color:#8a9099}
+/* Bühne */
+.buehne{position:relative;display:flex;flex-direction:column;gap:10px;min-height:0}
+.arr{position:relative}
+.arr .an{font-family:Menlo,Consolas,monospace;font-weight:700;font-size:16px;margin-bottom:2px}
+.arr .an span{font-weight:400;color:var(--muted);font-size:14px;margin-left:8px;font-family:-apple-system,'Segoe UI',Arial,sans-serif}
+.arr .reihe{display:flex;align-items:flex-end}
+.arr .sp{display:flex;flex-direction:column;align-items:center;flex:none}
+.arr .ix{font-size:14px;color:var(--muted);line-height:20px}
+.arr .ze{border:1.6px solid #333;margin-left:-1.6px;height:50px;display:flex;align-items:center;justify-content:center;background:#fff;font-family:Menlo,Consolas,monospace;font-weight:600;width:100%;position:relative;overflow:hidden}
+.arr .ze.lies{background:#d8e9fb;box-shadow:inset 0 0 0 3px #1a6fd0}
+.arr .ze.schreib{background:var(--hi);box-shadow:inset 0 0 0 3px #b98f00}
+.arr .ze.fertig{background:#d9efdc}
+.arr .ze.gut{background:#d9efdc}.arr .ze.schl{background:#f6cfc6}
+.arr .ze.wahl{cursor:pointer}
+.arr .ze.gew{box-shadow:inset 0 0 0 3px #1a6fd0}
+.arr .ze.leer{border:2px dashed var(--bad);background:var(--badbg);color:var(--bad)}
+.arr .zg{min-height:36px;font-family:Menlo,Consolas,monospace;font-size:14px;font-weight:700;color:#9b3fc4;text-align:center;line-height:16px;white-space:nowrap}
+.arr .bk{width:70%;background:#9fc0e4;border-radius:4px 4px 0 0;margin-bottom:0}
+.arr .bk.fertig{background:#8fca9d}.arr .bk.lies{background:#1a6fd0}.arr .bk.schreib{background:#e0b400}
+.vars{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;min-height:58px}
+.vb{display:flex;flex-direction:column;align-items:center}
+.vb b{font-family:Menlo,Consolas,monospace;font-size:14px;color:#9b3fc4}
+.vb span{border:1.6px solid #333;border-radius:4px;min-width:52px;height:34px;display:flex;align-items:center;justify-content:center;padding:0 8px;font-family:Menlo,Consolas,monospace;font-weight:600;font-size:17px;background:#fff}
+.vb.lies span{background:#d8e9fb;border-color:#1a6fd0}
+.vb.schreib span{background:var(--hi)}
+.geist{position:absolute;z-index:5;background:var(--hi);border:2px solid #8a6d00;border-radius:5px;font-family:Menlo,Consolas,monospace;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.g2{border-collapse:collapse;font-family:Menlo,Consolas,monospace;font-size:14px}
+.g2 th{font-weight:400;color:var(--muted);font-size:13px;padding:0 4px}
+.g2 td{border:1.4px solid #555;text-align:center;padding:0;position:relative}
+.g2 td.schreib{box-shadow:inset 0 0 0 4px var(--hi),inset 0 0 0 5px #333}
+.kons{background:#23272e;color:#e9edf1;border-radius:6px;font-family:Menlo,Consolas,'Liberation Mono',monospace;font-size:15px;line-height:1.35;padding:6px 10px;white-space:pre-wrap;word-break:break-word;min-height:44px;overflow:auto}
+.kons::before{content:"Konsole";display:block;font:12px -apple-system,Arial,sans-serif;color:#9aa4af}
+.kons .cur{color:var(--hi)}
+.status2{font-size:15px;line-height:1.3;min-height:40px;color:#222}
+.rf{background:var(--badbg);border:1px solid #e0a294;color:var(--bad);border-radius:6px;padding:6px 10px;font-size:15px;line-height:1.3}
+/* Film */
+.unter{background:var(--def);border-radius:4px;padding:9px 16px;font-size:20px;line-height:1.32;min-height:70px;display:flex;align-items:center}
+.fl{display:flex;align-items:center;gap:8px;margin-top:8px;flex:none}
+.fl .b.gr{min-width:150px}
+.szp{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.szp i{width:14px;height:10px;border-radius:3px;background:#cfd4da}
+.szp i.war{background:#9cc3a5}.szp i.jetzt{background:var(--ink)}.szp i.fr{border-radius:50%;width:10px}
+.frage{border:2px solid var(--blau);border-radius:10px;padding:10px 14px;background:#f3f8fd;font-size:18px;line-height:1.35}
+.frage .o{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.frage .o .b{font-size:17px}
+.b.richtig{background:var(--okbg);border-color:var(--ok);font-weight:700}.b.falsch{background:var(--badbg);border-color:var(--bad)}
+/* Editor */
+.gegeben{font-size:14px;color:var(--muted);white-space:pre-wrap;line-height:1.35}
+.gegeben code{font-size:14px}
+.tasten{display:flex;gap:4px;flex:none}
+.tasten button{flex:1;min-height:44px;min-width:0;border:1px solid #b7bdc5;border-radius:7px;background:#f4f5f7;font-family:Menlo,Consolas,monospace;font-size:17px;padding:0}
+.ed{flex:1;min-height:0;display:flex;border:1px solid #888;border-radius:6px;overflow:hidden;background:#fff;position:relative}
+.ed .nr{width:36px;flex:none;background:#f1f2f4;color:#8a9099;text-align:right;padding:8px 6px 8px 0;font:14px/22px Menlo,Consolas,monospace;overflow:hidden;white-space:pre}
+.ed .nr b{color:#fff;background:var(--bad);border-radius:3px;padding:0 3px}
+.ed .nr u{text-decoration:none;color:#000;background:var(--hi);border-radius:3px;padding:0 3px}
+.ed textarea{flex:1;min-width:0;border:none;outline:none;resize:none;font:16px/22px Menlo,Consolas,'Liberation Mono',monospace;padding:8px;white-space:pre;overflow:auto;background:transparent;color:#111}
+.ed:focus-within{box-shadow:0 0 0 2px var(--btn)}
+.tl{font-size:15px;line-height:1.3;display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0}
+.tl div{border-radius:6px;padding:4px 8px}
+.tl .j{background:var(--okbg)}.tl .n{background:var(--badbg)}
+.tl code{background:none;white-space:pre-wrap}
+.tip{border-left:4px solid var(--hi);background:#fffbe6;padding:5px 10px;font-size:15px;line-height:1.35;border-radius:0 6px 6px 0}
+.b.zu{color:var(--muted);background:#f1f2f4;border-style:dashed}
+/* Tabellen */
+table.wt{border-collapse:collapse;font-size:17px}
+table.wt th,table.wt td{border:1px solid #888;text-align:center;min-width:50px;height:36px;padding:0 6px}
+table.wt th{background:#E4E4E4;font-weight:700}
+table.wt td{font-family:Menlo,Consolas,monospace}
+table.wt td.li{text-align:left;font-family:inherit}
+table.wt input{width:100%;min-width:52px;height:44px;border:none;text-align:center;font:600 17px Menlo,Consolas,monospace;background:transparent;outline:none}
+table.wt td.e{padding:0}
+table.wt td.gut,.fz input.gut{background:var(--okbg)}table.wt td.schl,.fz input.schl{background:var(--badbg)}
+table.wt.kl{font-size:15px}table.wt.kl td,table.wt.kl th{height:28px}
+.fz{display:flex;gap:10px;align-items:center;font-size:17px;line-height:1.3;border-bottom:1px solid #e1e4e8;padding:5px 0}
+.fz>div:first-child{flex:1}
+.fz input{font:600 17px Menlo,Consolas,monospace;min-height:44px;width:200px;border:1px solid #8a9099;border-radius:6px;padding:0 10px;text-align:left}
+.fz input.kurz{width:110px}
+.fz .l{color:var(--ok);font-weight:700;min-width:0}
+.kachel{border:1px solid #8a9099;border-radius:8px;background:#fff;min-height:44px;padding:4px 12px;font-size:16px;text-align:left}
+.kachel.m{font-family:Menlo,Consolas,monospace}
+.kachel.weg{opacity:.3}
+.ablage{border:2px dashed #9aa4af;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:5px;min-height:120px;flex:1}
+.vorrat{display:flex;flex-direction:column;gap:6px}
+.akt{display:block}
+.akt .k rect{fill:#fff;stroke:#222;stroke-width:1.5}.akt .k polygon{fill:#fff;stroke:#222;stroke-width:1.5}
+.akt text{font-size:15px;fill:#111}
+.akt .ln{fill:none;stroke:#222;stroke-width:1.4}
+.akt .k.an rect,.akt .k.an polygon{fill:var(--hi);stroke:#8a6d00;stroke-width:3}
+.akt .be{font-size:14px;fill:#333}
+.sk{width:86px;height:118px;border-radius:10px;border:2px solid #2F6AA8;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;background:#fff;cursor:pointer;flex:none;padding:0}
+.sk.zu{background:repeating-linear-gradient(45deg,#3F7FC1 0 8px,#5d95d1 8px 16px);color:transparent}
+.sk.gew{box-shadow:0 0 0 4px var(--hi)}
+.schach{border-collapse:collapse}.schach td{width:56px;height:56px;text-align:center;font-size:36px;padding:0;cursor:pointer;border:1px solid #888;line-height:1}
+.schach th{font-weight:600;color:#9b3fc4;font-family:Menlo,Consolas,monospace;width:26px;height:24px}
+.schach td.d{background:#d9c7ae}.schach td.h{background:#fbf6ec}
+.schach td.an{box-shadow:inset 0 0 0 5px var(--hi)}
+.schach td.zahl{font-size:20px;font-family:Menlo,Consolas,monospace}
+.regler{display:flex;align-items:center;gap:10px;font-size:16px}
+input[type=range]{height:44px;accent-color:var(--btn);flex:1}
+select.s{min-height:44px;font-size:17px;border:1px solid #8a9099;border-radius:8px;background:#fff;padding:0 8px;font-family:Menlo,Consolas,monospace;color:#111}
+.uebersicht.drei{grid-template-columns:1fr 1fr;gap:8px}
+.uebersicht a{padding:8px 14px;position:relative}
+.uebersicht a .fs{position:absolute;right:14px;top:10px;font-size:14px;color:var(--ok);font-weight:700}
+.badge.film{background:#B3341F}.badge.lab{background:#0e7c7c}
+.toast{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);background:#222;color:#fff;border-radius:10px;padding:10px 18px;font-size:16px;z-index:20;max-width:800px;text-align:center}
+.haupt .loesung{flex:1;min-height:0}
+.loesung pre{font-size:14px;line-height:1.35}
+.loesung pre,.txt pre{margin:4px 0 8px;font:15px/1.4 Menlo,Consolas,'Liberation Mono',monospace;background:#fff;border:1px solid #ccc;border-radius:6px;padding:6px 10px;overflow:auto}
+[hidden]{display:none!important}
+.gross{gap:18px}.gross .arr .ze{height:66px}.gross .arr .an{font-size:18px}.gross .arr .ix{font-size:16px;line-height:24px}.gross .arr .zg{font-size:17px;line-height:19px;min-height:42px}
+.gross .vb b{font-size:17px}.gross .vb span{height:46px;min-width:70px;font-size:22px}.gross+.kons{font-size:17px}.gross .vars{gap:10px 22px}
+.cz .mk{padding:0}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="kopf"><span>Informatik – Arrays</span><span class="lz">nach C. Pothmann · CC BY-NC-SA 4.0 · bearbeitet</span><span>Java-Programmierung (EF)</span></div>
+  <div class="karte">
+    <div class="inhalt" id="inhalt"></div>
+    <div class="nav"><button class="nb" id="zur">◀ zurück</button><div class="mitte"><span id="info"></span><span class="punkte" id="punkte"></span></div><button class="nb" id="vor">weiter ▶</button></div>
+  </div>
+</div>
+<div class="hoch">iPad bitte quer halten</div>
+<script>
+/* ===== Kern: kleiner Java-Interpreter (Teilmenge für Arrays, EF) mit Schritt-Aufzeichnung ===== */
+const J = (() => {
+  class JFehler extends Error { constructor(msg, z, extra) { super(msg); this.z = z || 0; Object.assign(this, extra || {}); } }
+  const TYPEN = new Set(["int", "double", "boolean", "char", "String", "void", "long", "float"]);
+  const MODS = new Set(["public", "private", "protected", "static", "final"]);
+
+  function lex(src) {
+    const s = src.replace(/[“”„]/g, '"').replace(/[‘’‚]/g, "'").replace(/[–—−]/g, "-").replace(/\u00a0/g, " ");
+    const T = []; let i = 0, z = 1, zs = 0;
+    const push = (k, v, a) => T.push({ k, v, z, a: a - zs, e: i - zs });
+    while (i < s.length) {
+      const c = s[i], a = i;
+      if (c === "\n") { i++; z++; zs = i; continue; }
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === "/" && s[i + 1] === "/") { while (i < s.length && s[i] !== "\n") i++; continue; }
+      if (c === "/" && s[i + 1] === "*") {
+        i += 2;
+        while (i < s.length && !(s[i] === "*" && s[i + 1] === "/")) { if (s[i] === "\n") { z++; zs = i + 1; } i++; }
+        i += 2; continue;
+      }
+      if (/[A-Za-zÄÖÜäöüß_$]/.test(c)) { while (i < s.length && /[\wÄÖÜäöüß$]/.test(s[i])) i++; push("id", s.slice(a, i), a); continue; }
+      if (/\d/.test(c) || (c === "." && /\d/.test(s[i + 1] || ""))) {
+        while (i < s.length && /[\d.]/.test(s[i])) i++;
+        const t = s.slice(a, i);
+        if (/\d/.test(t) && s[i] === "," && /\d/.test(s[i + 1] || "") && false) i++;
+        push(t.includes(".") ? "dbl" : "int", t, a); continue;
+      }
+      if (c === '"') {
+        i++; let v = "";
+        while (i < s.length && s[i] !== '"' && s[i] !== "\n") { if (s[i] === "\\") { i++; v += ({ n: "\n", t: "\t" }[s[i]] || s[i]); } else v += s[i]; i++; }
+        if (s[i] !== '"') throw new JFehler("Der Text in Anführungszeichen wird nicht geschlossen.", z);
+        i++; push("str", v, a); continue;
+      }
+      if (c === "'") {
+        i++; let v = s[i]; if (v === "\\") { i++; v = { n: "\n", t: "\t" }[s[i]] || s[i]; } i++;
+        if (s[i] !== "'") throw new JFehler("Ein char steht in einfachen Anführungszeichen und besteht aus genau einem Zeichen, z. B. 'a'.", z);
+        i++; push("chr", v, a); continue;
+      }
+      const op = ["++", "--", "+=", "-=", "*=", "/=", "%=", "==", "!=", "<=", ">=", "&&", "||"].find(o => s.startsWith(o, i)) || c;
+      if (!/[-+*/%=<>!&|(){}\[\];,.?:]/.test(c)) throw new JFehler(`Das Zeichen „${c}“ gehört hier nicht hin.`, z);
+      i += op.length; push("op", op, a);
+    }
+    T.push({ k: "ende", v: "Ende des Programms", z, a: 0, e: 0 });
+    return T;
+  }
+
+  function parse(src, nurFelder) {
+    const T = lex(src); let p = 0;
+    const t = (n = 0) => T[Math.min(p + n, T.length - 1)];
+    const ist = (v, n = 0) => { const x = t(n); return (x.k === "op" || x.k === "id") && x.v === v; };
+    const nimm = v => { if (ist(v)) { p++; return true; } return false; };
+    const vorher = () => T[Math.max(0, p - 1)];
+    const erwarte = (v, wo) => {
+      if (nimm(v)) return vorher();
+      const x = t(), vz = vorher();
+      if (v === ";") throw new JFehler("Am Ende der Zeile fehlt ein Semikolon ;", vz.z);
+      const namen = { "(": "eine runde Klammer (", ")": "eine schließende runde Klammer )", "{": "eine geschweifte Klammer {", "}": "eine schließende geschweifte Klammer }", "]": "eine schließende eckige Klammer ]" };
+      throw new JFehler(`Hier fehlt ${namen[v] || "„" + v + "“"}${wo ? " " + wo : ""}${x.k === "ende" ? "" : ` (gefunden: ${x.v})`}.`, x.k === "ende" || v === ")" || v === "]" ? vz.z : x.z);
+    };
+    const name = () => { const x = t(); if (x.k !== "id") throw new JFehler(`Hier wird ein Name erwartet (gefunden: ${x.v}).`, x.z); p++; return x.v; };
+    const istTyp = (n = 0) => t(n).k === "id" && TYPEN.has(t(n).v);
+    function typ() { const x = t(); let s = name(); while (ist("[") && ist("]", 1)) { p += 2; s += "[]"; } if (!TYPEN.has(s.replace(/\[\]/g, ""))) throw new JFehler(`Den Typ „${s}“ kennt diese Lernumgebung nicht.`, x.z); return s; }
+    const spanne = (k, a) => { const b = vorher(); k.z = a.z; k.a = a.a; k.e = b.z === a.z ? b.e : 999; return k; };
+
+    const PR = [["||"], ["&&"], ["==", "!="], ["<", ">", "<=", ">="], ["+", "-"], ["*", "/", "%"]];
+    function ausdruck() {
+      const a = t(), l = tern();
+      if (t().k === "op" && ["=", "+=", "-=", "*=", "/=", "%="].includes(t().v)) {
+        const op = t().v; p++;
+        if (l.k !== "name" && l.k !== "index") throw new JFehler("Links vom = muss eine Variable oder ein Array-Element stehen.", a.z);
+        const r = ausdruck();
+        return spanne({ k: "zuw", op, l, r }, a);
+      }
+      return l;
+    }
+    function tern() { const a = t(), b = bin(0); if (nimm("?")) { const x = ausdruck(); erwarte(":"); const y = tern(); return spanne({ k: "tern", b, x, y }, a); } return b; }
+    function bin(n) {
+      if (n === PR.length) return unaer();
+      const a = t(); let l = bin(n + 1);
+      while (t().k === "op" && PR[n].includes(t().v)) { const op = t().v; p++; const r = bin(n + 1); l = spanne({ k: "bin", op, l, r }, a); }
+      return l;
+    }
+    function unaer() {
+      const a = t();
+      for (const op of ["!", "-", "+", "++", "--"]) if (t().k === "op" && t().v === op) {
+        p++; const x = unaer();
+        return spanne(op === "++" || op === "--" ? { k: "inc", op, l: x, vor: true } : { k: "un", op, x }, a);
+      }
+      if (ist("(") && istTyp(1) && ist(")", 2)) { p++; const ty = name(); p++; const x = unaer(); return spanne({ k: "cast", ty, x }, a); }
+      return post();
+    }
+    function args() { const r = []; if (nimm(")")) return r; do r.push(ausdruck()); while (nimm(",")); erwarte(")"); return r; }
+    function post() {
+      const a = t(); let x = prim();
+      for (;;) {
+        if (nimm("[")) { const i = ausdruck(); erwarte("]", "nach dem Index"); x = spanne({ k: "index", o: x, i }, a); }
+        else if (nimm(".")) {
+          const n = name();
+          if (nimm("(")) x = spanne({ k: "ruf", o: x, n, args: args() }, a);
+          else x = spanne(x.k === "this" ? { k: "name", n, feld: true } : { k: "attr", o: x, n }, a);
+        }
+        else if (ist("++") || ist("--")) { const op = t().v; p++; x = spanne({ k: "inc", op, l: x }, a); }
+        else return x;
+      }
+    }
+    function initListe(a) { const e = []; if (!nimm("}")) { do { if (ist("}")) break; e.push(nimm("{") ? initListe(vorher()) : ausdruck()); } while (nimm(",")); erwarte("}"); } return spanne({ k: "liste", w: e }, a); }
+    function prim() {
+      const a = t();
+      if (a.k === "int") { p++; const v = Number(a.v); if (v > 2147483648) throw new JFehler("Diese Zahl ist zu groß für int.", a.z); return spanne({ k: "lit", t: "int", v }, a); }
+      if (a.k === "dbl") { p++; if ((a.v.match(/\./g) || []).length > 1) throw new JFehler(`„${a.v}“ ist keine gültige Zahl.`, a.z); return spanne({ k: "lit", t: "double", v: Number(a.v) }, a); }
+      if (a.k === "str") { p++; return spanne({ k: "lit", t: "String", v: a.v }, a); }
+      if (a.k === "chr") { p++; return spanne({ k: "lit", t: "char", v: a.v.charCodeAt(0) }, a); }
+      if (nimm("(")) { const x = ausdruck(); erwarte(")"); return spanne({ ...x }, a); }
+      if (a.k === "id") {
+        if (nimm("true") || nimm("false")) return spanne({ k: "lit", t: "boolean", v: a.v === "true" }, a);
+        if (nimm("null")) return spanne({ k: "lit", t: "null", v: null }, a);
+        if (nimm("this")) return spanne({ k: "this" }, a);
+        if (nimm("new")) {
+          const ty = name();
+          if (ist("(")) throw new JFehler(`Objekte der Klasse „${ty}“ kannst du nur in BlueJ erzeugen.`, a.z);
+          if (!TYPEN.has(ty)) throw new JFehler(`Den Typ „${ty}“ kennt diese Lernumgebung nicht.`, a.z);
+          const d = []; let el = ty, leer = 0;
+          while (nimm("[")) { if (nimm("]")) { leer++; continue; } d.push(ausdruck()); erwarte("]"); }
+          if (nimm("{")) { for (let i = 1; i < leer; i++) el += "[]"; const l = initListe(vorher()); l.ty = el + "[]"; return l; }
+          if (!d.length) throw new JFehler("Bei new fehlt die Länge des Arrays in eckigen Klammern, z. B. new int[10].", a.z);
+          return spanne({ k: "neu", ty: el + "[]".repeat(d.length + leer), d }, a);
+        }
+        if (TYPEN.has(a.v)) throw new JFehler(`„${a.v}“ gehört hier nicht hin.`, a.z);
+        p++;
+        if (nimm("(")) return spanne({ k: "ruf", o: null, n: a.v, args: args() }, a);
+        return spanne({ k: "name", n: a.v }, a);
+      }
+      throw new JFehler(a.k === "ende" ? "Das Programm hört mitten in einer Anweisung auf. Fehlt etwas am Ende?" : `„${a.v}“ gehört hier nicht hin.`, a.z);
+    }
+
+    function dekl(ty) {
+      const a = t(), v = [];
+      do {
+        const x = t(); const n = name(); let ty2 = ty; while (nimm("[")) { erwarte("]"); ty2 += "[]"; }
+        let init = null;
+        if (nimm("=")) init = nimm("{") ? Object.assign(initListe(vorher()), { ty: ty2 }) : ausdruck();
+        v.push(spanne({ n, ty: ty2, init }, x));
+      } while (nimm(","));
+      return spanne({ k: "dekl", v }, a);
+    }
+    function block() { const a = erwarte("{"); const s = []; while (!ist("}")) { if (t().k === "ende") throw new JFehler(`Die geschweifte Klammer { aus Zeile ${a.z} wird nicht geschlossen.`, a.z); s.push(anweisung()); } p++; return { k: "block", s, z: a.z }; }
+    function anweisung() {
+      const a = t();
+      if (ist("{")) return block();
+      if (nimm(";")) return { k: "leer", z: a.z };
+      if (nimm("if")) {
+        erwarte("(", "nach if"); const b = ausdruck(); erwarte(")", "nach der Bedingung");
+        if (ist(";")) throw new JFehler("Nach der Bedingung darf kein Semikolon stehen – sonst ist der if-Teil leer.", a.z);
+        const d = anweisung(); let s = null; if (nimm("else")) s = anweisung();
+        return { k: "if", b, d, s, z: a.z };
+      }
+      if (ist("else")) throw new JFehler("Zu diesem else gibt es kein passendes if.", a.z);
+      if (nimm("while")) {
+        erwarte("(", "nach while"); const b = ausdruck(); erwarte(")", "nach der Bedingung");
+        if (ist(";")) throw new JFehler("Nach while ( … ) darf kein Semikolon stehen – sonst ist der Schleifenkörper leer.", a.z);
+        return { k: "while", b, d: anweisung(), z: a.z };
+      }
+      if (nimm("do")) { const d = block(); erwarte("while"); erwarte("("); const b = ausdruck(); erwarte(")"); erwarte(";"); return { k: "do", b, d, z: a.z }; }
+      if (nimm("for")) {
+        erwarte("(", "nach for"); let i = null, b = null, u = [];
+        if (!ist(";")) { const x = t(); if (istTyp()) { i = dekl(typ()); i = spanne(i, x); } else { const l = [ausdruck()]; while (nimm(",")) l.push(ausdruck()); i = spanne({ k: "ausd", l }, x); } }
+        if (ist(",")) throw new JFehler("Die drei Teile der for-Schleife werden mit Semikolon ; getrennt, nicht mit Komma.", a.z);
+        const tr = () => { if (!nimm(";")) throw new JFehler("In der for-Schleife stehen drei Teile, getrennt durch Semikolon: for (Start; Bedingung; Änderung)", a.z); };
+        tr(); if (!ist(";")) b = ausdruck(); tr();
+        const x = t(); if (!ist(")")) { do u.push(ausdruck()); while (nimm(",")); } const us = u.length ? spanne({ k: "ausd", l: u }, x) : null;
+        erwarte(")", "am Ende des Schleifenkopfs");
+        if (ist(";")) throw new JFehler("Nach for ( … ) darf kein Semikolon stehen – sonst ist der Schleifenkörper leer.", a.z);
+        return { k: "for", i, b, u: us, d: anweisung(), z: a.z };
+      }
+      if (nimm("return")) { const x = ist(";") ? null : ausdruck(); erwarte(";"); return spanne({ k: "return", x }, a); }
+      if (nimm("break")) { erwarte(";"); return spanne({ k: "break" }, a); }
+      if (nimm("continue")) { erwarte(";"); return spanne({ k: "continue" }, a); }
+      if (nimm("switch")) throw new JFehler("switch kann diese Lernumgebung nicht ausführen – nutze if / else.", a.z);
+      if (istTyp() && !ist("(", 1)) { const d = dekl(typ()); erwarte(";"); return spanne(d, a); }
+      if (t().k === "id" && t(1).k === "id") throw new JFehler(`Den Typ „${a.v}“ kennt diese Lernumgebung nicht. Achte auf Groß- und Kleinschreibung.`, a.z);
+      const x = ausdruck();
+      if (!["zuw", "inc", "ruf"].includes(x.k)) throw new JFehler("Das ist keine vollständige Anweisung.", a.z);
+      erwarte(";"); return spanne({ k: "ausd", l: [x] }, a);
+    }
+
+    const prog = { felder: [], methoden: {}, konstruktor: null, haupt: [], klasse: null };
+    while (nimm("import")) { while (!ist(";") && t().k !== "ende") p++; erwarte(";"); }
+    function glieder(bis) {
+      while (!(bis ? ist(bis) : t().k === "ende")) {
+        if (t().k === "ende") throw new JFehler("Am Ende fehlt eine schließende geschweifte Klammer }", vorher().z);
+        const a = t(); let m = false;
+        const merk = p;
+        while (t().k === "id" && MODS.has(t().v)) { p++; m = true; }
+        if (ist("class")) {
+          if (prog.klasse) throw new JFehler("Hier kann nur eine Klasse auf einmal laufen. Mehrere Klassen testest du in BlueJ.", a.z);
+          p++; prog.klasse = name(); erwarte("{"); glieder("}"); p++; continue;
+        }
+        if (prog.klasse && t().k === "id" && t().v === prog.klasse && ist("(", 1)) { p += 2; const ps = params(); prog.konstruktor = { n: prog.klasse, ps, b: block(), z: a.z }; continue; }
+        if (istTyp()) {
+          const q = p, ty = typ();
+          if (t().k === "id" && ist("(", 1)) { const n = name(); p++; const ps = params(); if (prog.methoden[n]) throw new JFehler(`Die Methode ${n}() gibt es schon.`, a.z); if (!ist("{")) throw new JFehler("Nach dem Methodenkopf fehlt die geschweifte Klammer {", vorher().z); prog.methoden[n] = { n, ty, ps, b: block(), z: a.z }; continue; }
+          if (m || bis || nurFelder) { const d = dekl(ty); erwarte(";"); prog.felder.push(spanne(d, a)); continue; }
+          p = q;
+        }
+        if (m) throw new JFehler("Nach public oder private fehlt der Datentyp (bei Methoden ohne Rückgabe: void).", a.z);
+        if (bis) throw new JFehler(ist("}") ? "Hier ist eine geschweifte Klammer zu viel." : "Anweisungen dürfen nur innerhalb einer Methode stehen.", a.z);
+        p = merk;
+        if (ist("}")) throw new JFehler("Hier ist eine schließende Klammer } zu viel.", a.z);
+        prog.haupt.push(anweisung());
+      }
+    }
+    function params() { const r = []; if (nimm(")")) return r; do { const ty = typ(); r.push({ ty, n: name() }); } while (nimm(",")); erwarte(")"); return r; }
+    glieder(null);
+    return prog;
+  }
+
+  /* ---------- Werte ---------- */
+  const dtext = v => { if (!isFinite(v)) return isNaN(v) ? "NaN" : v > 0 ? "Infinity" : "-Infinity"; const a = Math.abs(v); if (a && (a >= 1e7 || a < 1e-3)) { let [m, e] = v.toExponential().split("e"); if (!m.includes(".")) m += ".0"; return m + "E" + Number(e); } return Number.isInteger(v) ? v + ".0" : String(v); };
+  const text = x => x.t === "char" ? String.fromCharCode(x.v) : x.t === "double" ? dtext(x.v) : x.v && x.v.arr ? x.t.replace("[]", "").replace(/^/, "[") + "@1b6d3586" : String(x.v);
+  const std = ty => ty === "int" || ty === "char" ? 0 : ty === "double" ? 0 : ty === "boolean" ? false : null;
+  const zahl = x => x.t === "int" || x.t === "double" || x.t === "char";
+  const elt = ty => ty.replace(/\[\]$/, "");
+  const reihung = (ty, a) => ({ t: ty, v: { arr: true, el: elt(ty), a } });
+  /* JS-Daten → Java-Array */
+  function ausJS(ty, a) { if (Array.isArray(a)) return reihung(ty, a.map(x => elt(ty).endsWith("[]") ? ausJS(elt(ty), x).v : elt(ty) === "char" && typeof x === "string" ? x.charCodeAt(0) : x)); return { t: ty, v: ty === "char" && typeof a === "string" ? a.charCodeAt(0) : a }; }
+  function nachJS(x) { if (x == null) return x; if (x.arr) return x.a.map(e => x.el === "char" ? String.fromCharCode(e) : nachJS(e)); return x; }
+
+  /* ---------- Ausführen ----------
+     opt: { code, vor, init, ruf, wert, max, aufz }  –  Generator: liefert {eingabe:typ} bei Eingaben; Ergebnis steht in ctx */
+  function* lauf(opt) {
+    const vor = opt.vor ? parse(opt.vor, true) : null, prog = parse(opt.code);
+    if (vor) (function markiere(o) { if (!o || typeof o !== "object") return; if ("z" in o) o.z = 0; Object.values(o).forEach(markiere); })(vor);
+    const M = Object.assign({}, vor && vor.methoden, prog.methoden);
+    const F = {}, ctx = opt.ctx || {}; let rahmen = null, tiefe = 0, zaehler = 0;
+    const MAX = opt.max || 200000;
+    Object.assign(ctx, { schritte: [], aus: "", felder: F, anzahl: 0, zeilen: {} });
+    let lies = [], schreib = [], kopie = null;
+
+    const finde = (n, feld) => { if (!feld && rahmen) for (let i = rahmen.length - 1; i >= 0; i--) if (n in rahmen[i]) return rahmen[i]; if (n in F) return F; return null; };
+    const gleichTyp = (ty, x, z, was) => {
+      if (x.t === ty) return x.v;
+      if (ty === "double" && (x.t === "int" || x.t === "char")) return x.v;
+      if (ty === "int" && x.t === "char") return x.v;
+      if (ty === "char" && x.t === "int" && x.lit) return x.v;
+      if (x.t === "null" && (ty === "String" || ty.endsWith("[]"))) return null;
+      if (ty === "int" && x.t === "double") throw new JFehler(`Eine Kommazahl (double) passt nicht in ${was || "eine int-Variable"}. Mit (int) kannst du sie umwandeln.`, z);
+      if (x.t === "void") throw new JFehler("Diese Methode gibt keinen Wert zurück.", z);
+      throw new JFehler(`Ein Wert vom Typ ${x.t} passt nicht zu ${was || "einer Variablen"} vom Typ ${ty}.`, z);
+    };
+    const idx = (o, i, z) => {
+      if (!o.v || !o.v.arr) throw new JFehler(o.v === null || o.v === undefined ? "Das Array wurde noch nicht mit new erzeugt (NullPointerException)." : "Eckige Klammern gehen nur bei Arrays.", z);
+      if (i.t !== "int" && i.t !== "char") throw new JFehler("Der Index muss eine ganze Zahl (int) sein.", z);
+      if (i.v < 0 || i.v >= o.v.a.length) throw new JFehler(`Index ${i.v} gibt es nicht. Das Array hat die Länge ${o.v.a.length}, also die Indizes 0 bis ${o.v.a.length - 1}. (ArrayIndexOutOfBoundsException)`, z, { grenze: i.v });
+    };
+    const wurzel = k => { const i = []; let o = k; while (o.k === "index") { i.unshift(o); o = o.o; } return { o, i }; };
+    function* ort(k) { // Schreib-/Lesestelle
+      if (k.k === "name") {
+        const s = finde(k.n, k.feld);
+        if (!s) throw new JFehler(`Die Variable „${k.n}“ ist hier nicht bekannt. Hast du sie deklariert und richtig geschrieben?`, k.z);
+        return { ty: s[k.n].t, lies: () => { if (s[k.n].v === undefined) throw new JFehler(`Die Variable „${k.n}“ hat noch keinen Wert.`, k.z); return { t: s[k.n].t, v: s[k.n].v }; }, setz: v => { s[k.n] = { t: s[k.n].t, v }; }, wo: { n: k.n, i: [] } };
+      }
+      if (k.k === "index") {
+        const o = yield* wert(k.o, true), i = yield* wert(k.i); idx(o, i, k.z);
+        const w = wurzel(k), feld = o.v, pf = (o.pf || []).concat(i.v);
+        return { ty: feld.el, lies: () => ({ t: feld.el, v: feld.a[i.v] }), setz: v => { feld.a[i.v] = v; }, wo: { n: w.o.k === "name" ? w.o.n : "?", i: pf }, pf };
+      }
+      throw new JFehler("Hier wird eine Variable oder ein Array-Element erwartet.", k.z);
+    }
+    function rechne(op, l, r, z) {
+      if (op === "+" && (l.t === "String" || r.t === "String")) return { t: "String", v: text(l) + text(r) };
+      if (op === "==" || op === "!=") {
+        if (!(zahl(l) && zahl(r)) && l.t !== r.t && l.t !== "null" && r.t !== "null") throw new JFehler(`${l.t} und ${r.t} kann man nicht vergleichen.`, z);
+        return { t: "boolean", v: (l.v === r.v) === (op === "==") };
+      }
+      if (op === "&&" || op === "||") throw new JFehler("&& und || verknüpfen nur Bedingungen (wahr/falsch).", z);
+      if (!zahl(l) || !zahl(r)) throw new JFehler(`Mit „${op}“ kann man ${l.t} und ${r.t} nicht verknüpfen.`, z);
+      const d = l.t === "double" || r.t === "double", a = l.v, b = r.v;
+      switch (op) {
+        case "<": return { t: "boolean", v: a < b }; case ">": return { t: "boolean", v: a > b };
+        case "<=": return { t: "boolean", v: a <= b }; case ">=": return { t: "boolean", v: a >= b };
+      }
+      if (d) return { t: "double", v: op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : op === "/" ? a / b : a % b };
+      if ((op === "/" || op === "%") && b === 0) throw new JFehler("Division durch 0 (ArithmeticException).", z);
+      return { t: "int", v: op === "+" ? (a + b) | 0 : op === "-" ? (a - b) | 0 : op === "*" ? Math.imul(a, b) : op === "/" ? Math.trunc(a / b) | 0 : (a % b) | 0 };
+    }
+    function baue(ty, d) { const el = elt(ty); return { arr: true, el, a: Array.from({ length: d[0] }, () => d.length > 1 ? baue(el, d.slice(1)) : std(el)) }; }
+    function* liste(k, ty) { if (!ty || !ty.endsWith("[]")) throw new JFehler("Geschweifte Klammern mit Werten gehen nur bei Arrays.", k.z); const el = elt(ty), a = []; for (const e of k.w) a.push(e.k === "liste" ? (yield* liste(e, el)).v : gleichTyp(el, yield* wert(e), k.z, "ein Array")); return { t: ty, v: { arr: true, el, a } }; }
+    function* wert(k, still) {
+      switch (k.k) {
+        case "lit": return { t: k.t, v: k.v, lit: true };
+        case "name": { const o = yield* ort(k); return o.lies(); }
+        case "index": { const o = yield* ort(k), w = o.lies(); if (!(w.v && w.v.arr)) lies.push(o.wo); w.pf = o.pf; return w; }
+        case "liste": return yield* liste(k, k.ty);
+        case "neu": { const d = []; for (const e of k.d) { const x = yield* wert(e); if (x.t !== "int") throw new JFehler("Die Länge eines Arrays muss eine ganze Zahl (int) sein.", k.z); if (x.v < 0 || x.v > 1000000) throw new JFehler("Diese Länge ist für ein Array nicht möglich.", k.z); d.push(x.v); } return { t: k.ty, v: baue(k.ty, d) }; }
+        case "un": { const x = yield* wert(k.x); if (k.op === "!") { if (x.t !== "boolean") throw new JFehler("! geht nur bei wahr/falsch.", k.z); return { t: "boolean", v: !x.v }; } if (!zahl(x)) throw new JFehler("Das Vorzeichen geht nur bei Zahlen.", k.z); return { t: x.t === "double" ? "double" : "int", v: k.op === "-" ? (x.t === "double" ? -x.v : (0 - x.v) | 0) : x.v, lit: x.lit }; }
+        case "cast": { const x = yield* wert(k.x); if (!zahl(x) || !["int", "double", "char", "long", "float"].includes(k.ty)) { if (x.t === k.ty) return x; throw new JFehler(`${x.t} kann nicht in ${k.ty} umgewandelt werden.`, k.z); } if (k.ty === "double" || k.ty === "float") return { t: "double", v: x.v }; const v = Math.trunc(x.v) | 0; return k.ty === "char" ? { t: "char", v: v & 65535 } : { t: "int", v }; }
+        case "tern": { const b = yield* wert(k.b); if (b.t !== "boolean") throw new JFehler("Vor dem ? muss eine Bedingung stehen.", k.z); return yield* wert(b.v ? k.x : k.y); }
+        case "bin": {
+          if (k.op === "&&" || k.op === "||") {
+            const l = yield* wert(k.l); if (l.t !== "boolean") throw new JFehler(`${k.op} verknüpft nur Bedingungen (wahr/falsch).`, k.z);
+            if (k.op === "&&" ? !l.v : l.v) return l;
+            const r = yield* wert(k.r); if (r.t !== "boolean") throw new JFehler(`${k.op} verknüpft nur Bedingungen (wahr/falsch).`, k.z); return r;
+          }
+          const l = yield* wert(k.l), r = yield* wert(k.r); return rechne(k.op, l, r, k.z);
+        }
+        case "inc": { const o = yield* ort(k.l), a = o.lies(); if (!zahl(a)) throw new JFehler(`${k.op} geht nur bei Zahlen.`, k.z); const n = a.t === "double" ? a.v + (k.op === "++" ? 1 : -1) : (a.v + (k.op === "++" ? 1 : -1)) | 0; o.setz(n); schreib.push(o.wo); return k.vor ? { t: a.t, v: n } : a; }
+        case "zuw": {
+          const o = yield* ort(k.l); let r;
+          if (k.op === "=") r = yield* wert(k.r);
+          else { const l = o.lies(), op = k.op[0]; r = rechne(op, l, yield* wert(k.r), k.z); if (o.ty === "int" && r.t === "double") r = { t: "int", v: Math.trunc(r.v) }; if (o.ty === "char" && r.t === "int") r = { t: "char", v: r.v }; }
+          const v = gleichTyp(o.ty, r, k.z, k.l.k === "index" ? "ein Array-Element" : `die Variable „${k.l.n}“`); o.setz(v); schreib.push(o.wo);
+          if (k.op === "=" && (k.r.k === "index" || k.r.k === "name") && !(v && v.arr)) { const q = k.r.k === "name" ? { n: k.r.n, i: [] } : lies[lies.length - 1]; kopie = { von: q, nach: o.wo }; }
+          return { t: o.ty, v };
+        }
+        case "attr": {
+          if (k.o.k === "name" && !finde(k.o.n)) { if (k.o.n === "Math" && k.n === "PI") return { t: "double", v: Math.PI }; if (k.o.n === "Integer") return { t: "int", v: k.n === "MAX_VALUE" ? 2147483647 : -2147483648 }; }
+          const o = yield* wert(k.o);
+          if (k.n === "length") { if (o.v && o.v.arr) return { t: "int", v: o.v.a.length }; if (o.t === "String") throw new JFehler("Bei einem String schreibt man length() mit Klammern.", k.z); if (o.v === null) throw new JFehler("Das Array wurde noch nicht mit new erzeugt (NullPointerException).", k.z); }
+          throw new JFehler(`„.${k.n}“ gibt es hier nicht. Die Länge eines Arrays heißt .length`, k.z);
+        }
+        case "ruf": return yield* ruf(k);
+        case "this": throw new JFehler("Nach this fehlt ein Punkt und der Name des Attributs.", k.z);
+      }
+      throw new JFehler("Das kann diese Lernumgebung nicht ausführen.", k.z);
+    }
+    function* ruf(k) {
+      const o = k.o;
+      const istOut = o && o.k === "attr" && o.n === "out" && o.o.k === "name" && o.o.n === "System";
+      const kl = o && o.k === "name" && !finde(o.n) ? o.n : null;
+      if (istOut || (kl === "Console" && /^print/.test(k.n))) {
+        if (k.n !== "print" && k.n !== "println") throw new JFehler(`System.out kennt print und println, aber nicht „${k.n}“.`, k.z);
+        if (k.args.length > 1) throw new JFehler("println nimmt nur einen Wert. Mehrere Teile verbindest du mit +", k.z);
+        if (k.n === "print" && !k.args.length) throw new JFehler("print braucht einen Wert in der Klammer.", k.z);
+        const x = k.args.length ? yield* wert(k.args[0]) : { t: "String", v: "" };
+        if (x.t === "void") throw new JFehler("Diese Methode gibt keinen Wert zurück, den man ausgeben könnte.", k.z);
+        ctx.aus += text(x) + (k.n === "println" ? "\n" : ""); return { t: "void" };
+      }
+      if (kl === "Console") {
+        const ty = { readInt: "int", readDouble: "double", readString: "String", readln: "String", readChar: "char" }[k.n];
+        if (k.n === "clear") { ctx.aus = ""; return { t: "void" }; }
+        if (!ty) throw new JFehler(`Die Klasse Console kennt „${k.n}“ nicht.`, k.z);
+        for (;;) {
+          const e = yield { eingabe: ty, z: k.z };
+          let v = String(e == null ? "" : e);
+          if (ty === "int" && !/^\s*-?\d+\s*$/.test(v)) { ctx.aus += v + "\nBitte eine ganze Zahl eingeben: "; continue; }
+          if (ty === "double" && !/^\s*-?\d+([.,]\d+)?\s*$/.test(v)) { ctx.aus += v + "\nBitte eine Zahl eingeben: "; continue; }
+          ctx.aus += v + "\n";
+          return { t: ty, v: ty === "int" ? parseInt(v, 10) | 0 : ty === "double" ? Number(v.replace(",", ".")) : ty === "char" ? (v.charCodeAt(0) || 32) : v };
+        }
+      }
+      const a = []; for (const x of k.args) a.push(yield* wert(x));
+      if (kl === "Math") {
+        const f = { random: 0, abs: 1, sqrt: 1, pow: 2, max: 2, min: 2, floor: 1, ceil: 1, round: 1 }[k.n];
+        if (f === undefined) throw new JFehler(`Math.${k.n} kennt diese Lernumgebung nicht.`, k.z);
+        if (a.length !== f || a.some(x => !zahl(x))) throw new JFehler(`Math.${k.n} braucht ${f} Zahl(en) in der Klammer.`, k.z);
+        if (k.n === "random") return { t: "double", v: Math.random() };
+        const ganz = a.every(x => x.t !== "double") && ["abs", "max", "min"].includes(k.n) || k.n === "round";
+        return { t: ganz ? "int" : "double", v: Math[k.n](...a.map(x => x.v)) };
+      }
+      if (o && !(o.k === "this")) {
+        const s = yield* wert(o);
+        if (s.t === "String" && s.v !== null) {
+          if (k.n === "length") return { t: "int", v: s.v.length };
+          if (k.n === "charAt") { if (a[0].v < 0 || a[0].v >= s.v.length) throw new JFehler(`Index ${a[0].v} gibt es in diesem String nicht.`, k.z); return { t: "char", v: s.v.charCodeAt(a[0].v) }; }
+          if (k.n === "equals") return { t: "boolean", v: s.v === a[0].v };
+        }
+        throw new JFehler(s.v && s.v.arr && k.n === "length" ? "Bei Arrays schreibt man .length ohne Klammern." : `Die Methode „${k.n}“ gibt es hier nicht.`, k.z);
+      }
+      const m = M[k.n]; if (!m) throw new JFehler(`Die Methode ${k.n}() gibt es hier nicht. Ist der Name richtig geschrieben?`, k.z);
+      if (m.ps.length !== a.length) throw new JFehler(`${k.n}() braucht ${m.ps.length} Parameter, bekommt aber ${a.length}.`, k.z);
+      return yield* methode(m, a, k.z);
+    }
+    function* methode(m, a, z) {
+      if (++tiefe > 200) throw new JFehler("Eine Methode ruft sich immer wieder selbst auf (StackOverflowError).", z);
+      const alt = rahmen; const r = {}; m.ps.forEach((p, i) => r[p.n] = { t: p.ty, v: gleichTyp(p.ty, a[i], z, `den Parameter „${p.n}“`) });
+      rahmen = [r];
+      const e = yield* fuehre(m.b, m);
+      rahmen = alt; tiefe--;
+      if (m.ty && m.ty !== "void") { if (!e || e.k !== "return") throw new JFehler(`In ${m.n}() fehlt die return-Anweisung.`, m.z); return { t: m.ty, v: e.v }; }
+      return { t: "void" };
+    }
+    /* Schritt aufzeichnen */
+    function schritt(k, art, w, a, e) {
+      ctx.anzahl++; if (k.z) ctx.zeilen[k.z + art[0]] = (ctx.zeilen[k.z + art[0]] || 0) + 1;
+      if (++zaehler > MAX) throw new JFehler("Das Programm läuft und läuft … Vermutlich eine Endlosschleife: Wird die Bedingung irgendwann falsch?", k.z, { endlos: true });
+      if (opt.aufz && k.z && ctx.schritte.length < (opt.aufzMax || 3000)) ctx.schritte.push(Object.assign(bild(), { z: k.z, art, wert: w, a: a ? a.a : null, e: a ? a.e : null, lies, schreib, kopie }));
+      lies = []; schreib = []; kopie = null;
+    }
+    function bild() {
+      const v = {}; const nimm = s => { for (const n in s) { const x = s[n]; v[n] = { t: x.t, v: x.v && x.v.arr ? nachJS(x.v) : x.t === "char" && typeof x.v === "number" ? String.fromCharCode(x.v) : x.v }; } };
+      nimm(F); if (rahmen) rahmen.forEach(nimm);
+      return { v, aus: ctx.aus, lies: [], schreib: [], kopie: null };
+    }
+    ctx.bild = bild;
+    function* bed(k, b, art) { const w = yield* wert(b); if (w.t !== "boolean") throw new JFehler(b.k === "zuw" ? "In der Bedingung steht = (Zuweisung). Zum Vergleichen brauchst du ==" : "Die Bedingung muss wahr oder falsch ergeben, z. B. i < 10.", b.z); schritt(k, art || "bed", w.v, b); return w.v; }
+    function* fuehre(k, m) {
+      switch (k.k) {
+        case "leer": return;
+        case "block": { rahmen.push({}); for (const s of k.s) { const e = yield* fuehre(s, m); if (e) { rahmen.pop(); return e; } } rahmen.pop(); return; }
+        case "dekl": yield* deklariere(k, rahmen[rahmen.length - 1]); schritt(k, k.v.some(x => x.init) ? "anw" : "dekl", null, k); return;
+        case "ausd": for (const x of k.l) { if (x.k === "ruf" && !x.o && M[x.n]) schritt(k, "ruf", null, k); yield* wert(x); } if (!(k.l.length === 1 && k.l[0].k === "ruf" && !k.l[0].o)) schritt(k, "anw", null, k); return;
+        case "if": if (yield* bed(k, k.b)) return yield* fuehre(k.d, m); else if (k.s) return yield* fuehre(k.s, m); return;
+        case "while": while (yield* bed(k, k.b)) { const e = yield* fuehre(k.d, m); if (e) { if (e.k === "break") break; if (e.k === "return") return e; } } return;
+        case "do": do { const e = yield* fuehre(k.d, m); if (e) { if (e.k === "break") break; if (e.k === "return") return e; } } while (yield* bed(k.b, k.b)); return;
+        case "for": {
+          rahmen.push({});
+          if (k.i) { if (k.i.k === "dekl") yield* deklariere(k.i, rahmen[rahmen.length - 1]); else for (const x of k.i.l) yield* wert(x); schritt(k, "init", null, k.i); }
+          while (k.b ? yield* bed(k, k.b) : true) {
+            const e = yield* fuehre(k.d, m); if (e) { if (e.k === "break") break; if (e.k === "return") { rahmen.pop(); return e; } }
+            if (k.u) { for (const x of k.u.l) yield* wert(x); schritt(k, "upd", null, k.u); }
+          }
+          rahmen.pop(); return;
+        }
+        case "return": {
+          let v; if (k.x) { const x = yield* wert(k.x); if (!m || !m.ty || m.ty === "void") throw new JFehler("Eine void-Methode darf keinen Wert zurückgeben.", k.z); v = gleichTyp(m.ty, x, k.z, "dem Rückgabetyp"); }
+          else if (m && m.ty && m.ty !== "void") throw new JFehler("Nach return fehlt der Rückgabewert.", k.z);
+          schritt(k, "return", v, k); return { k: "return", v };
+        }
+        case "break": case "continue": schritt(k, k.k, null, k); return { k: k.k };
+      }
+    }
+    function* deklariere(d, s) {
+      for (const x of d.v) {
+        if (rahmen && s !== F && rahmen.some(r => x.n in r)) throw new JFehler(`Die Variable „${x.n}“ ist schon deklariert.`, d.z);
+        let v = s === F ? std(x.ty) : undefined;
+        s[x.n] = { t: x.ty, v };
+        if (x.init) { const w = x.init.k === "liste" ? yield* liste(x.init, x.ty) : yield* wert(x.init); s[x.n].v = gleichTyp(x.ty, w, d.z, `die Variable „${x.n}“`); if (!(w.v && w.v.arr)) schreib.push({ n: x.n, i: [] });
+          if (["index", "name"].includes(x.init.k) && !(w.v && w.v.arr)) kopie = { von: x.init.k === "name" ? { n: x.init.n, i: [] } : lies[lies.length - 1], nach: { n: x.n, i: [] } }; }
+      }
+    }
+    if (vor) for (const d of vor.felder) yield* deklariere(d, F);
+    for (const d of prog.felder) { for (const x of d.v) delete F[x.n]; yield* deklariere(d, F); if (d.v.some(x => x.init)) schritt(d, "anw", null, d); }
+    for (const n in opt.init || {}) if (n in F) F[n] = ausJS(F[n].t, opt.init[n]); else F[n] = ausJS(opt.init[n].t, opt.init[n].v);
+    lies = []; schreib = []; kopie = null;
+    ctx.start = bild();
+    if (prog.konstruktor) yield* methode(prog.konstruktor, [], 0);
+    rahmen = [{}];
+    for (const s of prog.haupt) { const e = yield* fuehre(s, null); if (e) break; }
+    if (opt.ruf) { const r = parse(opt.ruf); (function n(o) { if (!o || typeof o !== "object") return; if ("z" in o) o.z = 0; Object.values(o).forEach(n); })(r); for (const s of r.haupt) yield* fuehre(s, null); }
+    if (opt.wert) { const r = parse("x = " + opt.wert + ";").haupt[0].l[0].r; ctx.wert = yield* wert(r); if (ctx.wert.v && ctx.wert.v.arr) ctx.wert.v = nachJS(ctx.wert.v); }
+    ctx.ende = bild();
+    return ctx;
+  }
+  /* Komplett ausführen; ein = vorgegebene Eingaben */
+  function starte(opt) {
+    const ctx = {}; const ein = (opt.ein || []).slice();
+    try {
+      const g = lauf(Object.assign({}, opt, { ctx })); let r = g.next();
+      while (!r.done) { if (!ein.length) throw new JFehler("Das Programm liest mehr Eingaben ein, als erwartet.", r.value.z); r = g.next(ein.shift()); }
+      return ctx;
+    } catch (e) { if (!(e instanceof JFehler)) { if (e instanceof RangeError) e = new JFehler("Eine Methode ruft sich immer wieder selbst auf.", 0); else throw e; } ctx.fehler = e; if (ctx.bild) ctx.ende = ctx.bild(); return ctx; }
+  }
+  return { parse, lauf, starte, JFehler, dtext };
+})();
+if (typeof module !== "undefined") module.exports = J;
+
+"use strict";
+/* ===== Oberfläche: Bausteine ===== */
+const $ = (s, w) => (w || document).querySelector(s), $$ = (s, w) => [...(w || document).querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const SPEICHER = "arrays-ef:";
+const lade = (k, d) => { try { const v = localStorage.getItem(SPEICHER + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const speichere = (k, v) => { try { localStorage.setItem(SPEICHER + k, JSON.stringify(v)); } catch (e) {} };
+let SKAL = 1;
+function fit() {
+  const w = document.documentElement.clientWidth, h = window.innerHeight, s = Math.min(w / 1180, h / 820);
+  SKAL = s; const el = $("#wrap"); el.style.transform = `translate(${Math.max(0, (w - 1180 * s) / 2)}px,${Math.max(0, (h - 820 * s) / 2)}px) scale(${s})`;
+}
+let toastT; function toast(t) { let e = $(".toast"); if (!e) { e = document.createElement("div"); e.className = "toast"; $("#wrap").append(e); } e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 3200); }
+const TYPEN = {}; let AUFRAEUMEN = [];
+const LG = {}; // aktuelle Karte: LG.fertig()
+const kopfHtml = k => `<h1>${k.titel}${k.typ === "film" ? '<span class="badge film">▶ Lernfilm</span>' : k.lab ? '<span class="badge lab">interaktiv</span>' : ""}${k.experte ? '<span class="badge">Experte</span>' : ""}</h1>`;
+const aufgHtml = k => k.aufgabe ? `<div class="aufg">${k.aufgabe}</div>` : "";
+
+/* ---------- Code-Anzeige ---------- */
+class Codefeld {
+  constructor(el, code, o = {}) {
+    this.o = o; this.zl = code.replace(/\n$/, "").split("\n"); el.innerHTML = `<div class="cfeld"></div>`; this.el = el.firstChild;
+    const lang = Math.max(...this.zl.map(z => z.length)), br = o.breite || 440;
+    let fs = Math.min(o.max || 17, (br - 62) / (lang * .605)); if (o.hoehe) fs = Math.min(fs, (o.hoehe - 14) / (this.zl.length * 1.42)); this.el.style.fontSize = Math.max(11.5, fs) + "px";
+    this.el.innerHTML = this.zl.map((z, i) => `<div class="cz" data-z="${i + 1}"><i>${i + 1}</i><span class="t">${esc(z) || " "}</span></div>`).join("");
+  }
+  zeige(s, mk) {
+    $$(".cz", this.el).forEach((d, i) => {
+      const z = this.zl[i]; let teile = [];
+      const an = s && s.z === i + 1; d.classList.toggle("an", !!an); $$(".wahr,.falsch2", d).forEach(x => x.remove());
+      if (an && s.a !== null && /^(init|bed|upd)$/.test(s.art)) teile.push([s.a, Math.min(s.e, z.length), "st"]);
+      (mk || []).forEach(m => { if (typeof m[0] === "number" && m[0] !== i + 1) return; const [t, c] = typeof m[0] === "number" ? [m[1], m[2]] : m; const p = z.indexOf(t); if (p >= 0) teile.push([p, p + t.length, "mk " + c]); });
+      teile.sort((a, b) => a[0] - b[0]); let h = "", p = 0;
+      for (const [a, e, c] of teile) { if (a < p) continue; h += esc(z.slice(p, a)) + `<span class="${c}">${esc(z.slice(a, e))}</span>`; p = e; }
+      $(".t", d).innerHTML = (h + esc(z.slice(p))) || " ";
+      if (an && s.art === "bed") d.insertAdjacentHTML("beforeend", `<span class="${s.wert ? "wahr" : "falsch2"}">${s.wert ? "wahr" : "falsch"}</span>`);
+    });
+  }
+}
+
+/* ---------- Bühne: Arrays und Variablen ---------- */
+const wtext = (t, v) => v === undefined ? "–" : v === null ? "null" : t === "double" ? J.dtext(v) : t === "String" ? `„${v}“` : t === "char" ? `'${v}'` : String(v);
+const kzahl = v => typeof v === "number" ? String(+v.toFixed(2)).replace(".", ",") : v;
+function farbe(v, max = 99) { if (!(v >= 0 && v <= max)) return "#e23b2e"; const a = v / max; return `rgb(${Math.round(255 * a)},0,${Math.round(255 * a)})`; }
+class Buehne {
+  constructor(el, o = {}) { this.el = el; this.o = o; el.classList.add("buehne"); }
+  /* s: Schritt/Bild, ani: Kopie animieren */
+  zeige(s, ani) {
+    if (!s) return; const o = this.o, W = o.breite || 640, v = s.v; let h = "", vh = "";
+    const an = (l, n, i) => (l || []).some(x => x.n === n && x.i.join() === i.join());
+    const namen = Object.keys(v).filter(n => !(o.ohne || []).includes(n)); this.karte = {};
+    for (const n of namen) {
+      const x = v[n];
+      if (x.t.endsWith("[][]")) { h += x.v ? this.gitter(n, x, s) : `<div class="arr"><div class="an">${esc(n)}<span>noch nicht erzeugt</span></div></div>`; continue; }
+      if (x.t.endsWith("[]")) {
+        if (!x.v) { h += `<div class="arr"><div class="an">${esc(n)}<span>deklariert, aber noch nicht mit new erzeugt</span></div></div>`; continue; }
+        const L = x.v.length, et = x.t.slice(0, -2), viel = L > 26, werte = x.v.map(w => wtext(et, w)).map(t => et === "String" && t !== "null" ? t : et === "char" ? t.slice(1, -1) : t);
+        const zg = {}; for (const m of namen) if ((o.zeiger ? o.zeiger.includes(m) : /^(i|j|k|min|minIndex|links|rechts|pos|ziel)$/.test(m)) && v[m].t === "int" && v[m].v !== undefined) (zg[v[m].v] = zg[v[m].v] || []).push(m);
+        const drueber = zg[L] && !viel && !o.ohneRand, reihen = viel ? Math.ceil(L / 25) : 1, pr = viel ? 25 : L + (drueber ? 1 : 0), cw = Math.min(o.zelle || 66, Math.floor((W - 8) / pr));
+        const ml = Math.max(...werte.map(t => t.length), 1), fs = Math.max(10.5, Math.min(cw > 80 ? 25 : 21, (cw - 5) / (ml * .62))); const fert = o.fertig ? o.fertig(s, x.v) : null, mx = Math.max(...x.v, 1);
+        h += `<div class="arr"><div class="an">${esc(n)}<span>Länge ${L}</span></div>`;
+        for (let r = 0; r < reihen; r++) {
+          h += `<div class="reihe" style="padding-left:2px">`;
+          for (let i = r * 25 * (viel ? 1 : 0); i < (viel ? Math.min(L, (r + 1) * 25) : L); i++) {
+            const c = an(s.schreib, n, [i]) ? "schreib" : an(s.lies, n, [i]) ? "lies" : fert && fert.has(i) ? "fertig" : "";
+            h += `<div class="sp" style="width:${cw}px">${o.balken ? `<div class="bk ${c}" style="height:${Math.round(8 + 110 * Math.max(0, x.v[i]) / mx)}px"></div>` : ""}<div class="ix" ${o.balken ? 'style="order:2"' : ""}>${i}</div><div class="ze ${c}" data-w="${n}:${i}" style="font-size:${fs}px${viel ? ";height:32px" : ""}">${esc(werte[i])}</div>${viel ? "" : `<div class="zg" style="order:3">${zg[i] ? "▲<br>" + zg[i].join(",") : ""}</div>`}</div>`;
+          }
+          if (drueber) h += `<div class="sp" style="width:${cw}px"><div class="ix">${L}</div><div class="ze leer">✗</div><div class="zg">▲<br>${zg[L].join(",")}</div></div>`;
+          h += `</div>`;
+        }
+        h += `</div>`; continue;
+      }
+      vh += `<div class="vb ${an(s.schreib, n, []) ? "schreib" : ""}"><b>${esc(n)}</b><span data-w="${n}:">${esc(wtext(x.t, x.v))}</span></div>`;
+    }
+    this.el.innerHTML = h + (vh ? `<div class="vars">${vh}</div>` : `<div class="vars"></div>`);
+    if (ani && s.kopie && s.kopie.von) this.flug(s.kopie);
+  }
+  gitter(n, x, s) {
+    const sp = x.v.length, ze = x.v[0].length, g = Math.min(this.o.feld || 40, Math.floor((this.o.breite || 420) / (sp + 1.4)));
+    const an = (a, b) => (s.schreib || []).some(q => q.n === n && q.i[0] === a && q.i[1] === b);
+    let h = `<div class="arr"><div class="an">${esc(n)}<span>[x][y] – ${sp} Spalten, ${ze} Zeilen</span></div><table class="g2"><tr><th></th>`;
+    for (let a = 0; a < sp; a++) h += `<th>${a}</th>`; h += "<th>x</th></tr>";
+    for (let b = 0; b < ze; b++) { h += `<tr><th>${b}</th>`; for (let a = 0; a < sp; a++) { const w = x.v[a][b], c = this.o.farben ? `background:${farbe(w)};color:${w >= 0 && w <= 99 ? "#fff" : "#fff"}` : ""; h += `<td class="${an(a, b) ? "schreib" : ""}" data-w="${n}:${a},${b}" style="width:${g}px;height:${g}px;font-size:${Math.min(17, g * .42)}px;${c}">${w}</td>`; } h += "</tr>"; }
+    return h + "<tr><th>y</th></tr></table></div>";
+  }
+  flug(k) {
+    const f = q => this.el.querySelector(`[data-w="${q.n}:${q.i.join()}"]`), a = f(k.von), b = f(k.nach); if (!a || !b || a === b || !b.animate) return;
+    const R = this.el.getBoundingClientRect(), r = x => { const q = x.getBoundingClientRect(); return { x: (q.left - R.left) / SKAL, y: (q.top - R.top) / SKAL, w: q.width / SKAL, h: q.height / SKAL }; }, A = r(a), B = r(b);
+    const g = document.createElement("div"); g.className = "geist"; g.textContent = b.textContent; Object.assign(g.style, { left: B.x + "px", top: B.y + "px", width: Math.min(B.w, 90) + "px", height: B.h + "px" }); this.el.append(g);
+    const dx = A.x - B.x, dy = A.y - B.y, bg = Math.abs(dy) < 5 ? -46 : 0;
+    g.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx / 2}px,${dy / 2 + bg}px)` }, { transform: "none" }], { duration: 520, easing: "ease-in-out" }).onfinish = () => g.remove();
+  }
+}
+const konsText = t => esc(t).replace(/\n$/, "");
+
+/* ---------- Aktivitätsdiagramm ----------
+   Liste aus {a:Text,k}, {s:Text,k,i:[…]} (Schleife), {f:Text,k,d:[…],n:[…]} (Verzweigung) */
+function aktivitaet(liste, o = {}) {
+  const Z = 18, LH = 18; let out = "", links = 0, rechts = 0;
+  const umbr = t => { const w = t.split(" "), z = [""]; for (const x of w) { if ((z[z.length - 1] + " " + x).trim().length > (o.zeichen || 24)) z.push(""); z[z.length - 1] = (z[z.length - 1] + " " + x).trim(); } return z; };
+  const pf = (x, y, y2) => { out += `<path class="ln" d="M${x} ${y}V${y2}m-4 -7l4 7l4 -7"/>`; };
+  const ra = (x, y, k) => { out += `<g class="k" data-k="${k || ""}"><polygon points="${x},${y} ${x + 15},${y + 13} ${x},${y + 26} ${x - 15},${y + 13}"/></g>`; };
+  const grenze = (a, b) => { links = Math.min(links, a); rechts = Math.max(rechts, b); };
+  function breite(l) { return Math.max(60, ...l.map(n => n.a ? Math.max(...umbr(n.a).map(z => z.length)) * 7.9 + 22 : n.s ? breite(n.i) + 40 : breite(n.d) + (n.n && n.n.length ? breite(n.n) : 60) + 30)); }
+  function mal(l, x, y) {
+    for (const n of l) {
+      if (n.a) { const z = umbr(n.a), w = Math.max(...z.map(q => q.length)) * 7.9 + 22, h = z.length * LH + 12; pf(x, y, y + Z); y += Z; out += `<g class="k" data-k="${n.k || ""}"><rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="9"/>${z.map((q, i) => `<text x="${x}" y="${y + 20 + i * LH}" text-anchor="middle">${esc(q)}</text>`).join("")}</g>`; grenze(x - w / 2, x + w / 2); y += h; }
+      else if (n.s) { pf(x, y, y + Z); y += Z; const y0 = y, alt = rechts; ra(x, y, n.k); rechts = x + 15; y = mal(n.i, x, y + 26); const ir = rechts; rechts = Math.max(alt, ir); pf(x, y, y + Z); y += Z; ra(x, y, n.k); const rx = ir + 16; out += `<path class="ln" d="M${x + 15} ${y + 13}H${rx}V${y0 + 13}H${x + 16}m8 -4l-8 4l8 4"/>`; const b = umbr("[ " + n.s + " ]").length > 1 ? n.s.split(" ").reduce((z, w) => { if ((z[z.length - 1] + " " + w).length > 13) z.push(w); else z[z.length - 1] = (z[z.length - 1] + " " + w).trim(); return z; }, [""]) : [n.s]; b[0] = "[" + b[0]; b[b.length - 1] += "]"; const my = (y0 + y) / 2; b.forEach((q, i) => out += `<text class="be" x="${rx + 6}" y="${my + 10 + (i - b.length / 2) * 17}">${esc(q)}</text>`); grenze(x - 15, rx + 10 + Math.max(...b.map(q => q.length)) * 7.4); y += 26; }
+      else { pf(x, y, y + Z); y += Z; ra(x, y, n.k); const wd = breite(n.d), hatN = n.n && n.n.length, wn = hatN ? breite(n.n) : 0, xd = x + (hatN ? wd / 2 + 14 : wd / 2 + 24), xn = hatN ? x - wn / 2 - 14 : x; out += `<path class="ln" d="M${x + 15} ${y + 13}H${xd}V${y + 30}"/><text class="be" x="${xd - 4}" y="${y + 6}" text-anchor="middle">[${esc(n.f)}]</text>`; const y1 = mal(n.d, xd, y + 30); let y2 = y + 30; if (hatN) { out += `<path class="ln" d="M${x - 15} ${y + 13}H${xn}V${y + 30}"/><text class="be" x="${xn}" y="${y + 6}" text-anchor="middle">[sonst]</text>`; y2 = mal(n.n, xn, y + 30); } const ye = Math.max(y1, y2) + 14; out += `<path class="ln" d="M${xd} ${y1}V${ye + 13}H${x + 16}m8 -4l-8 4l8 4"/>`; if (hatN) out += `<path class="ln" d="M${xn} ${y2}V${ye + 13}H${x - 16}m-8 -4l8 4l-8 4"/>`; else out += `<path class="ln" d="M${x} ${y + 26}V${ye}m-4 -7l4 7l4 -7"/>`; ra(x, ye, n.k); grenze(x - 15, xd + n.f.length * 3.8); y = ye + 26; }
+    }
+    return y;
+  }
+  out += `<circle cx="0" cy="10" r="8" fill="#111"/>`; let y = mal(liste, 0, 18); pf(0, y, y + Z); y += Z + 9; out += `<circle cx="0" cy="${y}" r="9" fill="#fff" stroke="#111" stroke-width="1.5"/><circle cx="0" cy="${y}" r="5" fill="#111"/>`; y += 12;
+  const w = rechts - links + 12, H = o.hoehe || 420, B = o.breite || 360, s = Math.min(1.05, H / y, B / w);
+  return `<svg class="akt" viewBox="${links - 6} 0 ${w} ${y}" width="${w * s}" height="${y * s}">${out}</svg>`;
+}
+
+/* ---------- Ton (Stimme Katja) ---------- */
+const Ton = {
+  el: null, an: lade("ton", true), nr: 0,
+  sag(datei, ende, start) { // ruft start(dauer|null) und ende() auf; ohne Datei: start(null)
+    const nr = ++this.nr; if (!this.an || !datei) { start(null); return; }
+    if (!this.el) this.el = new Audio(); const a = this.el; let los = false;
+    a.onended = () => { if (nr === this.nr) ende(); };
+    a.onerror = () => { if (nr === this.nr && !los) { los = true; start(null); } };
+    a.src = "sprache/" + datei + ".mp3"; a.playbackRate = 1;
+    a.onplaying = () => { if (nr === this.nr && !los) { los = true; start(isFinite(a.duration) ? a.duration * 1000 : 4000); } };
+    const p = a.play(); if (p) p.catch(() => { if (nr === this.nr && !los) { los = true; start(null); } });
+  },
+  still() { this.nr++; if (this.el) this.el.pause(); }
+};
+const dauer = t => 1100 + t.replace(/<[^>]+>/g, "").length * 62;
+
+/* Vorlese-Knopf für Theoriekarten */
+function vorleser(knopf, k, anzeige) {
+  let laeuft = false; const stopp = () => { laeuft = false; Ton.still(); knopf.innerHTML = "🔊 Anhören"; if (anzeige) anzeige(null); }; AUFRAEUMEN.push(stopp);
+  knopf.onclick = () => {
+    if (laeuft) return stopp(); if (!Ton.an) { Ton.an = true; speichere("ton", true); } laeuft = true; knopf.innerHTML = "◼ Stopp";
+    const geh = i => { if (!laeuft) return; if (i >= k.sprich.length) return stopp(); Ton.sag(`${k.id}_${String(i + 1).padStart(2, "0")}`, () => geh(i + 1), d => { if (d === null) { stopp(); toast("Die Tondatei fehlt noch. Du findest alles auch im Text."); } }); }; geh(0);
+  };
+}
+
+/* ---------- Schrittspieler für einen Programmlauf ---------- */
+const schrittText = s => !s.z ? "Start: So sieht es vor dem ersten Schritt aus." : ({ init: "Startwert der Schleife setzen", bed: `Bedingung prüfen: ${s.wert ? "wahr – weiter im Block" : "falsch"}`, upd: "Schleifenvariable ändern", anw: "Anweisung ausführen", dekl: "Variable deklarieren (noch ohne Wert)", ruf: "Methode aufrufen", return: "Wert zurückgeben", break: "Schleife abbrechen" }[s.art] || "") + ` (Zeile ${s.z})`;
+class Lauf {
+  constructor(el, zeig) { // zeig(s, ani, pos)
+    this.el = el; this.zeig = zeig; this.sn = []; this.p = 0; this.t = null;
+    el.innerHTML = `<div class="zeile"><button class="b k anf" title="zum Anfang">⏮</button><button class="b k zr" title="zurück">◀</button><button class="b k vr" title="Schritt">Schritt ▶</button><button class="b k auto">Automatisch</button><button class="b k en" title="zum Ende">⏭</button><span class="klein nr" style="margin-left:4px"></span></div>`;
+    $(".anf", el).onclick = () => this.geh(0); $(".zr", el).onclick = () => this.geh(this.p - 1); $(".vr", el).onclick = () => this.geh(this.p + 1, true); $(".en", el).onclick = () => this.geh(this.sn.length - 1);
+    $(".auto", el).onclick = () => { if (this.t) return this.halt(); if (this.p >= this.sn.length - 1) this.geh(0); $(".auto", el).textContent = "Pause"; const w = () => { if (this.p >= this.sn.length - 1) return this.halt(); this.geh(this.p + 1, true, true); this.t = setTimeout(w, this.sn.length > 90 ? 260 : 700); }; this.t = setTimeout(w, 200); };
+    AUFRAEUMEN.push(() => this.halt());
+  }
+  halt() { clearTimeout(this.t); this.t = null; $(".auto", this.el).textContent = "Automatisch"; }
+  setze(sn, pos) { this.halt(); this.sn = sn; this.geh(pos === undefined ? 0 : pos); }
+  geh(p, ani, auto) { if (!auto) this.halt(); if (!this.sn.length) return; this.p = Math.max(0, Math.min(this.sn.length - 1, p)); this.zeig(this.sn[this.p], ani, this.p); $(".nr", this.el).textContent = `${this.p} / ${this.sn.length - 1}`; $(".zr", this.el).disabled = !this.p; $(".vr", this.el).disabled = $(".en", this.el).disabled = this.p >= this.sn.length - 1; }
+}
+const schnappschuesse = c => [Object.assign({ lies: [], schreib: [] }, c.start || { v: {}, aus: "" }), ...c.schritte];
+
+/* ---------- Lösung erst nach einem Versuch ---------- */
+function loesungsKnopf(b, st, hinweis, zeig) {
+  const m = () => { b.classList.toggle("zu", !st.versuch); b.innerHTML = st.versuch ? "Lösung zeigen" : "🔒 Lösung"; }; m();
+  b.onclick = () => st.versuch ? zeig() : toast(hinweis); return m;
+}
+const tippKnopf = k => k.tipp ? `<button class="b k tippb">💡 Tipp</button>` : "";
+function tippBinden(el, k) { const b = $(".tippb", el), t = $(".tip", el); if (b) b.onclick = () => { t.hidden = !t.hidden; }; }
+const tippHtml = k => k.tipp ? `<div class="tip" hidden>${k.tipp}</div>` : "";
+const loesTitel = k => kopfHtml({ ...k, titel: k.titel.replace(/^Aufgabe/, "Lösung"), lab: false });
+
+/* ===== Kartentypen ===== */
+TYPEN.theorie = (k, el) => {
+  el.innerHTML = kopfHtml(k) + (k.def ? `<div class="def">${k.def}</div>` : "") + `<div class="haupt"><div class="links"><div class="q"></div></div>${k.rechts ? `<div class="rechts ${k.breit || ""}"><div class="txt">${k.rechts}</div>${k.sprich ? '<button class="b vl" style="margin-top:auto">🔊 Anhören</button>' : ""}</div>` : ""}</div>`;
+  const q = $(".q", el); q.style.cssText = "display:flex;flex-direction:column;gap:12px";
+  for (const t of k.links || []) {
+    const d = document.createElement("div"); q.append(d);
+    if (t.code) new Codefeld(d, t.code, { breite: 680, max: 18, hoehe: t.hoehe }).zeige(null, t.mk);
+    else if (t.arr) new Buehne(d, { breite: 700, zelle: 78 }).zeige({ v: t.arr, lies: [], schreib: [] });
+    else d.innerHTML = `<div class="txt">${t.html}</div>`;
+  }
+  if ($(".vl", el)) vorleser($(".vl", el), k); LG.fertig();
+};
+
+/* ---------- Lernfilm ---------- */
+TYPEN.film = (k, el) => {
+  const teile = k.teile.map(t => { const c = J.starte({ code: t.code, vor: t.vor, init: t.init, ruf: t.ruf, aufz: true }); if (c.fehler && !t.fehlerOk) console.error(k.id, c.fehler.z, c.fehler.message); const sn = schnappschuesse(c); return { ...t, sn, fehler: c.fehler }; });
+  const ort = (t, b, alt) => { if (b === undefined) return alt; if (b === "ende") return t.sn.length - 1; if (typeof b === "number") return b; const [, z, a, n] = b.match(/^(\d+)([a-z]?)(?:#(\d+))?$/); let r = Number(n || 1); const p = t.sn.findIndex(s => s.z === Number(z) && (!a || s.art[0] === a) && --r === 0); if (p < 0) console.error(k.id, "Schritt fehlt:", b); return p; };
+  let tl = 0, pos = 0; const sz = k.szenen.map(s => { if (s.teil !== undefined && s.teil !== tl) { tl = s.teil; pos = 0; } const von = pos; pos = ort(teile[tl], s.bis, pos); if (pos < von) console.error(k.id, "rückwärts", s.t); return { ...s, teil: tl, von, zu: pos }; });
+  el.innerHTML = kopfHtml(k) + `<div class="unter"><span></span></div><div class="haupt"><div class="links" style="flex:0 0 ${k.codeBreite || 430}px"><div class="cd"></div><div class="fr"></div></div><div class="links" style="border-left:1px solid #ccd1d7;padding-left:18px"><div class="bu gross"></div><div class="kons" hidden></div></div></div>
+    <div class="fl"><button class="b anf" title="von vorn">⏮</button><button class="b zr" title="Szene zurück">◀</button><button class="b p gr absp">▶ Abspielen</button><button class="b vr" title="Szene vor">▶</button><div class="szp">${sz.map(s => `<i class="${s.frage ? "fr" : ""}"></i>`).join("")}</div><button class="b to"></button></div>`;
+  let i = 0, p = 0, spielt = false, T = [], cf = null, bu = null, ct = -1, fertigS = false;
+  const W = 1112 - (k.codeBreite || 430) - 36;
+  const zeig = (s, q, ani) => {
+    const t = teile[s.teil];
+    if (ct !== s.teil) { ct = s.teil; const c = $(".cd", el); if (t.anzeige) c.innerHTML = (t.titel ? `<p class="t2" style="margin-bottom:6px">${t.titel}</p>` : "") + t.anzeige.map((z, n) => `<div class="pz" data-p="${n}" style="margin-left:${(z.e || 0) * 22}px">${z.t}</div>`).join(""); else { c.innerHTML = (t.titel ? `<p class="t2" style="margin-bottom:6px">${t.titel}</p>` : "") + "<div></div>"; cf = new Codefeld(c.lastChild, t.code, { breite: (k.codeBreite || 430), max: 19 }); } bu = new Buehne($(".bu", el), { breite: W, zelle: 88, ...(t.buehne || {}) }); $(".kons", el).hidden = !t.konsole; }
+    const x = t.sn[q]; p = q; bu.zeige(x, ani);
+    if (t.anzeige) { const m = x.z ? t.karte[x.z + x.art[0]] ?? t.karte[x.z] : undefined; const w = s.zeile !== undefined && q === s.zu ? s.zeile : m; $$(".pz", el).forEach(d => d.classList.toggle("an", Number(d.dataset.p) === w)); }
+    else cf.zeige(x.z ? x : null, s.mk);
+    if (t.konsole) { const f = t.fehler && q === t.sn.length - 1; $(".kons", el).innerHTML = konsText(x.aus || "") + (f ? `<span style="color:#ff9d8f">${esc(t.fehler.message)}</span>` : ""); }
+  };
+  const leiste = () => { $$(".szp i", el).forEach((d, n) => { d.classList.toggle("war", n < i); d.classList.toggle("jetzt", n === i); }); $(".absp", el).textContent = spielt ? "❚❚ Pause" : i === sz.length - 1 && fertigS ? "↺ Noch einmal" : "▶ Abspielen"; $(".to", el).textContent = Ton.an ? "🔊 Ton an" : "🔇 Ton aus"; $(".zr", el).disabled = i === 0; $(".vr", el).disabled = i === sz.length - 1; };
+  const halt = () => { T.forEach(clearTimeout); T = []; Ton.still(); spielt = false; };
+  const steh = (n, ende) => { halt(); i = Math.max(0, Math.min(sz.length - 1, n)); fertigS = !!ende; const s = sz[i]; $(".unter span", el).innerHTML = s.t; $(".fr", el).innerHTML = ""; zeig(s, ende ? s.zu : s.von); if (ende && s.frage) frage(s); leiste(); };
+  const frage = s => {
+    const f = s.frage; $(".fr", el).innerHTML = `<div class="frage"><b>${f.f}</b><div class="o">${f.o.map((o, n) => `<button class="b" data-n="${n}">${o}</button>`).join("")}</div><div class="erg" style="margin-top:8px"></div></div>`;
+    $$(".frage .b", el).forEach(b => b.onclick = () => { const ok = Number(b.dataset.n) === f.r; b.classList.add(ok ? "richtig" : "falsch"); const e = $(".frage .erg", el); e.className = "erg " + (ok ? "ok" : "bad"); e.innerHTML = ok ? "Richtig. " + (f.e || "") : "Noch nicht – probiere es noch einmal."; if (ok && !$(".frage .wt2", el)) { e.insertAdjacentHTML("afterend", `<button class="b p wt2" style="margin-top:8px">Weiter ▶</button>`); $(".wt2", el).onclick = () => i < sz.length - 1 && spiel(i + 1); } });
+  };
+  const spiel = n => {
+    halt(); i = n; spielt = true; fertigS = false; const s = sz[i]; $(".unter span", el).innerHTML = s.t; $(".fr", el).innerHTML = ""; zeig(s, s.von); leiste();
+    let ton = false, bild = false; const zuEnde = () => { if (!(ton && bild) || !spielt) return; fertigS = true; if (i === sz.length - 1) { spielt = false; LG.fertig(); if (s.frage) frage(s); return leiste(); } if (s.frage) { spielt = false; frage(s); return leiste(); } T.push(setTimeout(() => spiel(i + 1), 350)); };
+    Ton.sag(`${k.id}_${String(i + 1).padStart(2, "0")}`, () => { ton = true; zuEnde(); }, d => {
+      const ms = d || dauer(s.t), m = s.zu - s.von; if (d === null) T.push(setTimeout(() => { ton = true; zuEnde(); }, ms));
+      if (!m) { bild = true; return zuEnde(); }
+      const ab = m > 3 ? Math.max(280, ms / (m + .5)) : Math.min(1700, ms / (m + 1)), v = m > 3 ? 250 : Math.min(ms * .35, 1500);
+      for (let q = 1; q <= m; q++) T.push(setTimeout(() => { zeig(s, s.von + q, true); if (q === m) T.push(setTimeout(() => { bild = true; zuEnde(); }, 650)); }, v + (q - 1) * ab));
+    });
+  };
+  $(".absp", el).onclick = () => { if (spielt) { halt(); leiste(); } else if (fertigS) spiel(i === sz.length - 1 ? 0 : i + 1); else spiel(i); };
+  $(".anf", el).onclick = () => steh(0); $(".zr", el).onclick = () => steh(i - 1, true); $(".vr", el).onclick = () => { steh(i + 1, true); if (i === sz.length - 1) LG.fertig(); };
+  $(".to", el).onclick = () => { Ton.an = !Ton.an; speichere("ton", Ton.an); const w = spielt; if (w) spiel(i); else leiste(); };
+  AUFRAEUMEN.push(halt); steh(0); el._film = { sz, teile, steh };
+};
+
+/* ---------- Programmieraufgabe mit Editor, Ausführen, Prüfen ---------- */
+const gleich = (a, b) => Array.isArray(b) ? Array.isArray(a) && a.length === b.length && b.every((x, i) => gleich(a[i], x)) : typeof b === "number" ? typeof a === "number" && Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b)) : a === b;
+const norm = t => t.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").trim();
+const zeigW = w => Array.isArray(w) ? w.length > 12 && !Array.isArray(w[0]) ? w.slice(0, 12).join(", ") + " …" : Array.isArray(w[0]) ? "(Tabelle)" : w.map(x => typeof x === "string" ? x : kzahl(x)).join(" | ") : kzahl(w);
+function pruefeCode(k, code) { // → [{ok,t}]
+  const nackt = code.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, ""), r = [];
+  for (const m of k.muss || []) if (m.re.test(nackt) === !!m.nicht) { r.push({ ok: false, t: m.t }); return r; }
+  for (const t of k.tests) {
+    const c = J.starte({ code, vor: k.vor, init: t.init, ruf: t.ruf === undefined ? k.ruf : t.ruf, wert: t.wert, ein: t.ein });
+    if (c.fehler) { r.push({ ok: false, z: c.fehler.z, t: `${t.n ? "<b>" + t.n + ":</b> " : ""}${c.fehler.z ? "Zeile " + c.fehler.z + ": " : ""}${esc(c.fehler.message)}` }); break; }
+    let e = null; const falsch = (s, i, n) => `${n ? `<code>${n}</code> ` : ""}erwartet: <code>${esc(s)}</code><br>bekommen: <code>${esc(i)}</code>`;
+    for (const n in t.soll || {}) { const x = c.ende.v[n]; if (!x || !gleich(x.v, t.soll[n])) { e = falsch(zeigW(t.soll[n]), x ? zeigW(x.v) : "nicht vorhanden", n); break; } }
+    if (!e && t.sollWert !== undefined && !gleich(c.wert.v, t.sollWert)) e = falsch(zeigW(t.sollWert), zeigW(c.wert.v), "Rückgabewert");
+    if (!e && t.sollAus !== undefined && norm(c.aus) !== norm(t.sollAus)) e = falsch(norm(t.sollAus), norm(c.aus) || "(keine Ausgabe)", "Konsole");
+    if (!e && t.pruef) { const q = t.pruef(c); if (q !== true) e = q; }
+    r.push({ ok: !e, t: `${t.n || "Test"}${e ? "<br>" + e : ""}` });
+  }
+  return r;
+}
+TYPEN.code = (k, el, karte) => {
+  const st = lade(k.id, { code: k.vorgabe || "", versuch: false, ok: false }); const sp = () => speichere(k.id, st);
+  if (karte.loes) {
+    el.innerHTML = loesTitel(k) + `<div class="haupt"><div class="links" style="flex:0 0 560px"><div class="cd"></div><div class="loesung" style="flex:0 1 auto">${k.erklaerung || ""}</div><button class="b zb" style="align-self:flex-start">← zurück zur Aufgabe</button></div><div class="links"><div class="bu"></div><div class="kons" hidden></div><div class="status2"></div><div class="la"></div></div></div>`;
+    const cf = new Codefeld($(".cd", el), k.loesung, { breite: 560, max: 16, hoehe: 480 }); $(".zb", el).onclick = () => { karte.loes = false; karte.neu(); };
+    const c = J.starte({ code: k.loesung, vor: k.vor, init: k.tests[0].init, ruf: k.ruf || k.tests[0].ruf, wert: k.ruf ? undefined : k.tests[0].wert, ein: k.tests[0].ein, aufz: true });
+    const bu = new Buehne($(".bu", el), { breite: 520, ...(k.buehne || {}) }); new Lauf($(".la", el), (s, a) => { bu.zeige(s, a); cf.zeige(s.z ? s : null); $(".status2", el).textContent = schrittText(s); const o = $(".kons", el); o.hidden = !s.aus; o.innerHTML = konsText(s.aus || ""); }).setze(schnappschuesse(c)); return;
+  }
+  const TT = ["{", "}", "[", "]", "(", ")", ";", "=", "<", "+", "-", "*", '"', "⇥"];
+  el.innerHTML = kopfHtml(k) + aufgHtml(k) + `<div class="haupt"><div class="links" style="flex:0 0 580px"><div class="gegeben">${k.gegeben ? "Gegeben: " + k.gegeben : ""}</div>
+    <div class="tasten">${TT.map(t => `<button data-t="${esc(t)}">${t}</button>`).join("")}</div>
+    <div class="ed"><div class="nr"></div><textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" aria-label="Dein Programm"></textarea></div>
+    <div class="zeile" style="flex-wrap:wrap"><button class="b los">▶ Ausführen</button><button class="b p pr">✓ Prüfen</button>${tippKnopf(k)}${k.geruest ? '<button class="b k ger">Gerüst</button>' : ""}<button class="b k loesb"></button><button class="b k nn" title="zurücksetzen">↺ Neu</button></div>${tippHtml(k)}</div>
+    <div class="links"><div class="tl" hidden style="max-height:210px;flex:none"></div><div class="bu"></div><div class="kons" hidden></div><div class="zeile ein" hidden><input class="t" placeholder="Eingabe …" autocomplete="off" autocapitalize="off"><button class="b p">Enter</button></div><div class="rf" hidden></div><div class="status2" hidden></div><div class="la" hidden></div>${k.hilfe ? `<div class="txt hl" style="font-size:16px">${k.hilfe}</div>` : ""}</div></div>`;
+  const ta = $("textarea", el), nr = $(".nr", el); ta.value = st.code; let fz = 0, sz = 0;
+  const nummern = () => { const n = ta.value.split("\n").length; let h = ""; for (let i = 1; i <= n; i++) h += (i === fz ? `<b>${i}</b>` : i === sz ? `<u>${i}</u>` : i) + "\n"; nr.innerHTML = h; nr.scrollTop = ta.scrollTop; };
+  ta.oninput = () => { st.code = ta.value; sp(); fz = sz = 0; nummern(); }; ta.onscroll = () => nr.scrollTop = ta.scrollTop;
+  const fuege = t => { ta.focus(); if (!document.execCommand("insertText", false, t)) { const a = ta.selectionStart; ta.setRangeText(t, a, ta.selectionEnd, "end"); } ta.oninput(); };
+  ta.onkeydown = e => { if (e.key === "Tab") { e.preventDefault(); fuege("   "); } if (e.key === "Enter") { e.preventDefault(); const z = ta.value.slice(0, ta.selectionStart).split("\n").pop(), m = z.match(/^ */)[0]; fuege("\n" + m + (/\{\s*$/.test(z) ? "   " : "")); } if (e.key === "}") { const z = ta.value.slice(0, ta.selectionStart).split("\n").pop(); if (/^ {3,}$/.test(z)) { ta.selectionStart -= 3; } } };
+  $$(".tasten button", el).forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => fuege(b.dataset.t === "⇥" ? "   " : b.dataset.t); });
+  const bu = new Buehne($(".bu", el), { breite: 500, ...(k.buehne || {}) }), kons = $(".kons", el), rf = $(".rf", el), tl = $(".tl", el);
+  const zeigK = (t, warte) => { kons.hidden = !t && !warte; kons.innerHTML = konsText(t || "") + (warte ? '<span class="cur">▮</span>' : ""); kons.scrollTop = 1e5; };
+  let feh = null; const lf = new Lauf($(".la", el), (s, a, p) => { bu.zeige(s, a); zeigK(s.aus); sz = s.z || 0; nummern(); const l = p === lf.sn.length - 1; rf.hidden = !(l && feh); $(".status2", el).textContent = schrittText(s); });
+  let lauf = 0; const start0 = () => { const c = J.starte({ code: "", vor: k.vor, init: (k.tests[0] || {}).init }); if (c.ende) bu.zeige(c.ende); }; if (k.vor) start0();
+  const fehler = f => { feh = f; fz = f.z; rf.innerHTML = (f.z ? `<b>Zeile ${f.z}:</b> ` : "") + esc(f.message); rf.hidden = false; nummern(); };
+  AUFRAEUMEN.push(() => lauf++);
+  $(".los", el).onclick = () => {
+    const ich = ++lauf; lf.halt(); tl.hidden = true; rf.hidden = true; feh = null; fz = sz = 0; nummern(); if ($(".hl", el)) $(".hl", el).hidden = true; $(".la", el).hidden = $(".status2", el).hidden = true; $(".ein", el).hidden = true;
+    if (!ta.value.trim()) return toast("Schreibe zuerst dein Programm.");
+    const ctx = {}, t0 = k.tests[0], g = J.lauf({ code: ta.value, vor: k.vor, init: t0.init, ruf: k.ruf || t0.ruf, wert: k.ruf || t0.ruf ? undefined : t0.wert, aufz: true, ctx });
+    const ende = f => { $(".ein", el).hidden = true; $(".la", el).hidden = $(".status2", el).hidden = false; const sn = schnappschuesse(ctx); feh = f; lf.setze(sn, sn.length - 1); if (f) { fehler(f); if (!ctx.schritte || !ctx.schritte.length) $(".la", el).hidden = $(".status2", el).hidden = true; } else { sz = 0; nummern(); zeigK((ctx.aus || "") + (ctx.wert && ctx.wert.t !== "void" ? `\nRückgabewert: ${wtext(ctx.wert.t, ctx.wert.v)}` : "")); $(".status2", el).textContent = "Fertig. Mit ◀ und ▶ kannst du jeden Schritt noch einmal ansehen."; } };
+    const weiter = x => { if (ich !== lauf) return; let r; try { r = g.next(x); } catch (e) { if (!(e instanceof J.JFehler)) throw e; if (!ctx.schritte) { bu.zeige({ v: {}, lies: [], schreib: [] }); zeigK(""); } return ende(e); } if (r.done) return ende(null); bu.zeige(ctx.bild()); zeigK(ctx.aus, true); const e = $(".ein", el), inp = $("input", e); e.hidden = false; inp.value = ""; inp.focus(); const ab = () => { e.hidden = true; weiter(inp.value); }; $("button", e).onclick = ab; inp.onkeydown = q => { if (q.key === "Enter") ab(); }; };
+    weiter();
+  };
+  const lm = loesungsKnopf($(".loesb", el), st, "Erst selbst versuchen: Schreibe ein Programm und tippe auf „Prüfen“. Danach öffnet sich die Lösung.", () => { karte.loes = true; karte.neu(); });
+  $(".pr", el).onclick = () => {
+    const leer = s => s.replace(/\s/g, ""); if (!ta.value.trim() || leer(ta.value) === leer(k.vorgabe || "")) return toast(k.vorgabe ? "Verändere zuerst das Programm." : "Schreibe zuerst dein Programm.");
+    lf.halt(); lauf++; $(".ein", el).hidden = true; const r = pruefeCode(k, ta.value), ok = r.every(x => x.ok); st.versuch = true; st.ok = st.ok || ok; sp(); lm(); fz = (r.find(x => x.z) || {}).z || 0; nummern(); rf.hidden = true; if ($(".hl", el)) $(".hl", el).hidden = true;
+    tl.hidden = false; tl.innerHTML = r.map(x => `<div class="${x.ok ? "j" : "n"}">${x.ok ? "✓" : "✗"} ${x.t}</div>`).join("") + (ok ? `<div class="j"><b>Alles richtig!</b>${k.zusatz ? " Zusatz: " + k.zusatz : ""}</div>` : ""); if (ok) LG.fertig();
+  };
+  if ($(".ger", el)) $(".ger", el).onclick = () => { if (ta.value.trim() && !confirm("Dein Programm wird durch das Gerüst ersetzt. Fortfahren?")) return; ta.value = k.geruest; ta.oninput(); };
+  $(".nn", el).onclick = () => { if (ta.value.trim() && ta.value !== (k.vorgabe || "") && !confirm("Dein Programm löschen und neu beginnen?")) return; ta.value = k.vorgabe || ""; ta.oninput(); tl.hidden = rf.hidden = true; };
+  tippBinden(el, k); nummern();
+};
+
+/* ---------- Array-Werte vorhersagen ---------- */
+TYPEN.werte = (k, el, karte) => {
+  const st = lade(k.id, { w: [], versuch: false }), c = J.starte({ code: k.code, vor: k.vor, init: k.init, ruf: k.ruf, aufz: true }), soll = c.ende.v[k.feld || "liste"].v;
+  if (karte.loes) {
+    el.innerHTML = loesTitel(k) + `<div class="haupt"><div class="links" style="flex:0 0 470px"><div class="cd"></div><div class="loesung" style="flex:0 1 auto">${k.erklaerung}</div><button class="b zb" style="align-self:flex-start">← zurück zur Aufgabe</button></div><div class="links"><div class="bu"></div><div class="status2"></div><div class="la"></div></div></div>`;
+    const cf = new Codefeld($(".cd", el), k.code, { breite: 470 }), bu = new Buehne($(".bu", el), { breite: 610 }); new Lauf($(".la", el), (s, a) => { bu.zeige(s, a); cf.zeige(s.z ? s : null); $(".status2", el).textContent = schrittText(s); }).setze(schnappschuesse(c)); $(".zb", el).onclick = () => { karte.loes = false; karte.neu(); }; return;
+  }
+  el.innerHTML = kopfHtml(k) + aufgHtml(k) + `<div class="haupt"><div class="links" style="flex:0 0 470px"><div class="cd"></div></div><div class="links"><p class="t2">Werte nach dem Ablauf</p><table class="wt"><tr>${soll.map((_, i) => `<th>${i}</th>`).join("")}</tr><tr>${soll.map((_, i) => `<td class="e"><input inputmode="numeric" autocomplete="off" aria-label="Index ${i}" value="${esc(st.w[i] || "")}"></td>`).join("")}</tr></table><div class="erg"></div><div class="zeile"><button class="b p pr">✓ Prüfen</button>${tippKnopf(k)}<button class="b k loesb"></button></div>${tippHtml(k)}${k.frage ? `<p class="t2" style="margin-top:10px">${k.frage}</p><textarea class="t notiz" style="height:110px"></textarea>` : ""}</div></div>`;
+  new Codefeld($(".cd", el), k.code, { breite: 470 }).zeige(); const I = $$(".wt input", el), sp = () => speichere(k.id, st); I.forEach((x, i) => { x.oninput = () => { st.w[i] = x.value; x.parentNode.className = "e"; sp(); }; x.onkeydown = e => { if (e.key === "Enter" && I[i + 1]) I[i + 1].focus(); }; });
+  if (k.frage) { const n = $(".notiz", el); n.value = st.n || ""; n.oninput = () => { st.n = n.value; sp(); }; }
+  const lm = loesungsKnopf($(".loesb", el), st, "Fülle zuerst die Tabelle aus und prüfe sie.", () => { karte.loes = true; karte.neu(); });
+  $(".pr", el).onclick = () => { const voll = I.filter(x => x.value.trim()).length; if (voll < Math.ceil(soll.length / 2)) return toast("Fülle erst mindestens die Hälfte der Felder aus."); let g = 0; I.forEach((x, i) => { const ok = Number(x.value.replace(",", ".")) === soll[i] && x.value.trim() !== ""; g += ok; x.parentNode.className = "e " + (ok ? "gut" : x.value.trim() ? "schl" : ""); }); const a = g === soll.length; const e = $(".erg", el); e.className = "erg " + (a ? "ok" : "bad"); e.textContent = a ? "Alles richtig!" : `${g} von ${soll.length} richtig.`; st.versuch = true; sp(); lm(); if (a) LG.fertig(); }; tippBinden(el, k);
+};
+
+/* ---------- Fragen mit Eingabefeldern ---------- */
+TYPEN.fragen = (k, el, karte) => {
+  const st = lade(k.id, { w: [], versuch: false }), sp = () => speichere(k.id, st), nz = t => t.toLowerCase().replace(/,/g, ".").replace(/[\s„“"“”';]/g, "").replace(/[–−]/g, "-");
+  const passt = (f, v) => [].concat(f.r).some(r => nz(String(r)) === nz(v) || (typeof r === "number" && nz(v) !== "" && Math.abs(Number(nz(v)) - r) < 1e-6));
+  el.innerHTML = (karte.loes ? loesTitel(k) : kopfHtml(k)) + aufgHtml(k) + `<div class="haupt"><div class="links" style="flex:0 0 ${k.lb || 470}px"><div class="cd"></div></div><div class="links fgn"></div></div>`;
+  const cd = $(".cd", el); if (k.code) new Codefeld(cd, k.code, { breite: k.lb || 470, hoehe: 540 }).zeige(); else if (k.arr) new Buehne(cd, { breite: k.lb || 470 }).zeige({ v: k.arr }); if (k.linksHtml) cd.insertAdjacentHTML("beforeend", `<div class="txt" style="margin-top:12px">${k.linksHtml}</div>`);
+  const r = $(".fgn", el);
+  if (karte.loes) { r.innerHTML = k.fragen.map((f, i) => `<div class="fz"><div>${i + 1}. ${f.f}</div><div class="l">${esc([].concat(f.r)[0]).replace(/^(-?\d+)\.(\d+)$/, "$1,$2")}</div></div>`).join("") + `<div class="loesung" style="flex:0 1 auto">${k.erklaerung || ""}</div><button class="b zb" style="align-self:flex-start">← zurück zur Aufgabe</button>`; $(".zb", el).onclick = () => { karte.loes = false; karte.neu(); }; return; }
+  r.innerHTML = k.fragen.map((f, i) => `<div class="fz"><div>${i + 1}. ${f.f}</div><input class="${f.lang ? "" : "kurz"}" autocomplete="off" autocapitalize="off" autocorrect="off" value="${esc(st.w[i] || "")}" aria-label="Antwort ${i + 1}"></div>`).join("") + `<div class="erg"></div><div class="zeile"><button class="b p pr">✓ Prüfen</button>${tippKnopf(k)}<button class="b k loesb"></button></div>${tippHtml(k)}`;
+  const I = $$(".fz input", el); I.forEach((x, i) => x.oninput = () => { st.w[i] = x.value; x.classList.remove("gut", "schl"); sp(); });
+  const lm = loesungsKnopf($(".loesb", el), st, "Beantworte zuerst die Fragen und prüfe sie.", () => { karte.loes = true; karte.neu(); });
+  $(".pr", el).onclick = () => { if (I.filter(x => x.value.trim()).length < Math.ceil(I.length / 2)) return toast("Beantworte erst mindestens die Hälfte der Fragen."); let g = 0; I.forEach((x, i) => { const ok = passt(k.fragen[i], x.value); g += ok; x.classList.toggle("gut", ok); x.classList.toggle("schl", !ok && !!x.value.trim()); }); const e = $(".erg", el), a = g === I.length; e.className = "erg " + (a ? "ok" : "bad"); e.textContent = a ? "Alles richtig!" : `${g} von ${I.length} richtig.`; st.versuch = true; sp(); lm(); if (a) LG.fertig(); }; tippBinden(el, k);
+};
+
+/* ---------- Offene Aufgabe ---------- */
+TYPEN.offen = (k, el, karte) => {
+  const st = lade(k.id, { n: "", versuch: false }), sp = () => speichere(k.id, st), links = d => { if (k.code) { new Codefeld(d, k.code, { breite: 520, hoehe: 470 }).zeige(); } if (k.links) d.insertAdjacentHTML("beforeend", `<div class="txt">${k.links}</div>`); };
+  if (karte.loes) { el.innerHTML = loesTitel(k) + `<div class="haupt"><div class="links"><div class="loesung">${typeof k.loesung === "function" ? k.loesung() : k.loesung}</div></div><div class="rechts schmal"><p class="t2">Deine Antwort</p><div class="txt" style="white-space:pre-wrap;overflow:auto;flex:1;min-height:0;font-size:16px">${esc(st.n)}</div><p class="klein">Vergleiche: Was hast du anders gemacht? Ergänze deine Notizen.</p><button class="b zb">← zurück zur Aufgabe</button></div></div>`; $(".zb", el).onclick = () => { karte.loes = false; karte.neu(); }; return; }
+  el.innerHTML = kopfHtml(k) + aufgHtml(k) + `<div class="haupt"><div class="links" style="flex:0 0 520px"><div class="cd"></div></div><div class="links"><p class="t2">${k.feldTitel || "Deine Antwort"}</p><textarea class="t notiz" style="flex:1;max-height:330px" placeholder="${k.platz || "Schreibe hier oder auf Papier (dann hier kurz notieren, was du gemacht hast)."}"></textarea><div class="zeile">${tippKnopf(k)}<button class="b k loesb"></button></div>${tippHtml(k)}</div></div>`;
+  links($(".cd", el)); const n = $(".notiz", el); n.value = st.n;
+  const lm = loesungsKnopf($(".loesb", el), st, "Schreibe zuerst deine eigene Antwort (mindestens zwei Sätze oder Stichpunkte).", () => { LG.fertig(); karte.loes = true; karte.neu(); });
+  n.oninput = () => { st.n = n.value; const v = n.value.trim().length >= 40; if (v !== st.versuch) { st.versuch = v; lm(); } sp(); }; tippBinden(el, k);
+};
+
+/* ---------- Bausteine ordnen (ausführbar oder feste Reihenfolge) ---------- */
+TYPEN.ordnen = (k, el, karte) => {
+  const st = lade(k.id, { l: 0, d: [], versuch: false }), sp = () => speichere(k.id, st), S = k.stufen; if (st.l >= S.length) st.l = S.length - 1; let d = S[st.l].karten.length && st.d.every(x => x < S[st.l].karten.length) ? st.d : [];
+  el.innerHTML = kopfHtml(k) + `<div class="aufg"></div><div class="haupt"><div class="links" style="flex:0 0 400px"><p class="t2">Bausteine (antippen)</p><div class="vorrat"></div></div><div class="links" style="flex:0 0 340px"><p class="t2">${k.zielTitel || "Dein Programm"}</p><div class="ablage"></div><div class="zeile" style="flex-wrap:wrap"><button class="b p pr">${S[0].soll ? "▶ Testen" : "✓ Prüfen"}</button><button class="b k lr">Leeren</button><button class="b k loesb"></button></div><div class="erg"></div></div><div class="links"><div class="bu"></div><div class="status2"></div><div class="la" hidden></div><button class="b p nx" hidden style="align-self:flex-start">Nächste Stufe ▶</button></div></div>`;
+  const bu = new Buehne($(".bu", el), { breite: 330, zelle: 56 }), lf = new Lauf($(".la", el), (s, a) => { bu.zeige(s, a); $(".status2", el).textContent = s.z ? "Zeile " + s.z + " ausgeführt" : "Start"; $$(".ablage .kachel", el).forEach((x, i) => x.style.background = s.z === i + 1 ? "var(--hi)" : ""); }); $$(".la .b.auto,.la .anf", el).forEach(x => x.remove()); lf.halt = function () { clearTimeout(this.t); this.t = null; };
+  let lm; const mal = () => {
+    const s = S[st.l]; $(".aufg", el).innerHTML = (S.length > 1 ? `<b>Stufe ${st.l + 1} von ${S.length}:</b> ` : "") + s.t;
+    const kl = (x, i, w) => `<button class="kachel ${s.text ? "" : "m"} ${w ? "weg" : ""}" data-i="${i}" ${w ? "disabled" : ""} style="margin-left:${!w && x.e ? 0 : 0}px">${x.h || esc(x.t || x)}</button>`;
+    $(".vorrat", el).innerHTML = s.karten.map((x, i) => kl(x, i, d.includes(i))).join(""); $(".ablage", el).innerHTML = d.map(i => `<button class="kachel ${s.text ? "" : "m"}" data-i="${i}" style="margin-left:${(s.karten[i].e || 0) * 24}px">${s.karten[i].h || esc(s.karten[i].t || s.karten[i])}</button>`).join("") || '<span class="klein">Tippe links einen Baustein an. Ein Tipp hier legt ihn zurück.</span>';
+    $$(".vorrat .kachel", el).forEach(b => b.onclick = () => { d.push(+b.dataset.i); neu(); }); $$(".ablage .kachel", el).forEach(b => b.onclick = () => { d.splice(d.indexOf(+b.dataset.i), 1); neu(); });
+  };
+  const neu = () => { st.d = d; sp(); $(".erg", el).textContent = ""; $(".la", el).hidden = true; $(".nx", el).hidden = true; $(".status2", el).textContent = ""; mal(); if (S[st.l].vor) bu.zeige(J.starte({ code: "", vor: S[st.l].vor }).ende); else $(".bu", el).innerHTML = S[st.l].hilfe ? `<div class="txt">${S[st.l].hilfe}</div>` : ""; };
+  const auswerten = () => { const s = S[st.l], e = $(".erg", el); if (d.length < 2) return toast("Lege zuerst Bausteine in dein Programm."); let ok, t; st.versuch = true; sp(); lm();
+    if (s.soll) { const c = J.starte({ code: d.map(i => s.karten[i].t || s.karten[i]).join("\n"), vor: s.vor, aufz: true }); if (c.fehler) { ok = false; t = `Zeile ${c.fehler.z}: ${c.fehler.message}`; } else { ok = Object.keys(s.soll).every(n => c.ende.v[n] && gleich(c.ende.v[n].v, s.soll[n])); t = ok ? "Geschafft! " + (s.gut || "") : "Das Ergebnis stimmt noch nicht. Geh die Schritte einzeln durch: Wo geht ein Wert verloren?"; } $(".la", el).hidden = false; lf.setze(schnappschuesse(c)); let p = 0; const w = () => { if (++p < lf.sn.length) { lf.geh(p, true, true); lf.t = setTimeout(w, 900); } }; lf.t = setTimeout(w, 500); }
+    else { ok = s.folgen.some(f => f.join() === d.join()); if (!ok) { let g = 0; for (const f of s.folgen) { let q = 0; while (q < d.length && f[q] === d[q]) q++; g = Math.max(g, q); } t = g ? `Die ersten ${g} Bausteine stimmen. Prüfe, was danach kommt.` : "Überlege, womit das Verfahren beginnen muss."; } else t = "Richtig! " + (s.gut || ""); }
+    e.className = "erg " + (ok ? "ok" : "bad"); e.textContent = t; if (ok) { if (st.l < S.length - 1) $(".nx", el).hidden = false; else LG.fertig(); } };
+  $(".pr", el).onclick = auswerten; $(".lr", el).onclick = () => { d = []; neu(); }; $(".nx", el).onclick = () => { st.l++; d = []; st.versuch = false; neu(); lm(); };
+  lm = loesungsKnopf($(".loesb", el), st, "Teste zuerst deine eigene Reihenfolge.", () => { const s = S[st.l]; d = (s.folgen || [s.loes])[0].slice(); neu(); toast("So geht es. Teste die Schritte und erkläre jeden Baustein."); }); neu();
+};
+
+/* ---------- Drei Sichten: Umgangssprache, Diagramm, Code laufen synchron ---------- */
+TYPEN.sichten = (k, el) => {
+  el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div><div class="haupt" style="flex:none;height:372px"><div class="links" style="flex:0 0 330px"><p class="t2">1. Umgangssprache</p><div>${k.umg.map(u => `<div class="pz" data-k="${u.k}" style="margin-left:${(u.e || 0) * 20}px">${u.t}</div>`).join("")}</div></div><div class="links" style="flex:0 0 330px;border-left:1px solid #ccd1d7;padding-left:12px"><p class="t2">2. Aktivitätsdiagramm</p>${aktivitaet(k.akt, { hoehe: 340, breite: 310 })}</div><div class="links" style="border-left:1px solid #ccd1d7;padding-left:12px"><p class="t2">3. Java-Code</p><div class="cd"></div></div></div><div style="border-top:1px solid #ccd1d7;padding-top:6px"><div class="bu" style="flex-direction:row;gap:26px;align-items:flex-start"></div><div class="la"></div></div>`;
+  const cf = new Codefeld($(".cd", el), k.code, { breite: 400 }), bu = new Buehne($(".bu", el), { breite: 760 }), c = J.starte({ code: k.code, vor: k.vor, ruf: k.ruf, aufz: true });
+  new Lauf($(".la", el), (s, a, p) => { bu.zeige(s, a); cf.zeige(s.z ? s : null); const q = s.z ? k.karte[s.z + s.art[0]] || k.karte[s.z] : ""; $$("[data-k]", el).forEach(x => x.classList.toggle("an", !!q && x.dataset.k === q)); if (p > 8) LG.fertig(); }).setze(schnappschuesse(c));
+};
+
+/* ---------- Multiple Choice ---------- */
+TYPEN.mc = (k, el) => {
+  const a = lade(k.id, {}); el.innerHTML = kopfHtml(k) + aufgHtml(k) + `<div class="mc" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:start;flex:1">${k.fragen.map((f, i) => `<div class="mcf" data-i="${i}"><div class="f">${i + 1}. ${f.f}</div><div class="opts">${f.o.map((o, j) => `<button data-j="${j}">${o}</button>`).join("")}</div><div class="erk"></div></div>`).join("")}</div><div class="zeile"><div class="erg" style="flex:1"></div><button class="b k nn">↺ Neu</button></div>`;
+  const z = () => { let g = 0, n = 0; k.fragen.forEach((f, i) => { const d = $(`.mcf[data-i="${i}"]`, el), w = a[i]; $$("button", d).forEach((b, j) => { b.className = w === undefined ? "" : j === f.r ? "richtig" : j === w ? "falsch" : ""; b.disabled = w !== undefined; }); $(".erk", d).innerHTML = w === undefined ? "" : (w === f.r ? "✓ " : "✗ ") + f.e; if (w !== undefined) { n++; g += w === f.r; } }); $(".erg", el).textContent = n ? `${g} von ${n} richtig` : ""; if (n === k.fragen.length) LG.fertig(); };
+  $$(".mcf button", el).forEach(b => b.onclick = () => { a[b.closest(".mcf").dataset.i] = +b.dataset.j; speichere(k.id, a); z(); }); $(".nn", el).onclick = () => { for (const i in a) delete a[i]; speichere(k.id, a); z(); }; z();
+};
+
+/* ===== Lehrgang: Navigation ===== */
+const Lehrgang = {
+  start(kurs) {
+    this.kurs = kurs; document.title = kurs.titel + " – Lehrgang Arrays"; const h = parseInt((location.hash.match(/k(\d+)/) || [])[1]);
+    this.i = Number.isFinite(h) ? Math.min(Math.max(h - 1, 0), kurs.karten.length - 1) : lade(kurs.id + "-pos", 0); if (this.i >= kurs.karten.length) this.i = 0;
+    this.fertig = new Set(lade(kurs.id + "-erl", [])); $("#zur").onclick = () => this.geh(this.i - 1); $("#vor").onclick = () => this.geh(this.i + 1);
+    document.addEventListener("keydown", e => { if (e.target.matches("input,textarea,select")) return; if (e.key === "ArrowRight") this.geh(this.i + 1); if (e.key === "ArrowLeft") this.geh(this.i - 1); });
+    addEventListener("resize", fit); addEventListener("orientationchange", () => setTimeout(fit, 200));
+    $("#punkte").onclick = e => { const j = $$("#punkte i").indexOf(e.target); if (j >= 0) { this.i = j; this.zeige(); } };
+    fit(); this.zeige();
+  },
+  geh(i) { const n = this.kurs.karten.length; if (i < 0) { if (this.kurs.zurueck) location.href = this.kurs.zurueck; return; } if (i >= n) { if (this.kurs.weiter) location.href = this.kurs.weiter; return; } this.i = i; this.zeige(); },
+  zeige() {
+    AUFRAEUMEN.forEach(f => f()); AUFRAEUMEN = []; const kk = this.kurs, k = kk.karten[this.i], n = kk.karten.length; speichere(kk.id + "-pos", this.i); history.replaceState(null, "", "#k" + (this.i + 1));
+    $("#wrap").classList.toggle("orange", !["theorie", "film", "uebersicht", "quellen", "sichten", "schach"].includes(k.typ) && !k.blau); const el = $("#inhalt");
+    const punkte = () => { $("#punkte").innerHTML = kk.karten.map((x, j) => `<i class="${["theorie", "film"].includes(x.typ) ? "th " : ""}${j === this.i ? "akt" : this.fertig.has(x.id) ? "erl" : ""}" title="${j + 1}"></i>`).join(""); };
+    LG.fertig = () => { if (!this.fertig.has(k.id)) { this.fertig.add(k.id); speichere(kk.id + "-erl", [...this.fertig]); } };
+    const karte = { loes: false, neu: () => { AUFRAEUMEN.forEach(f => f()); AUFRAEUMEN = []; el.innerHTML = ""; el.scrollTop = 0; TYPEN[k.typ](k, el, karte); } }; karte.neu(); this.karte = karte;
+    $("#zur").disabled = this.i === 0 && !kk.zurueck; $("#zur").textContent = this.i === 0 && kk.zurueck ? (kk.zurueckText || "◀ Übersicht") : "◀ zurück"; $("#vor").textContent = this.i === n - 1 ? (kk.weiterText || (kk.weiter ? "nächstes Kapitel ▶" : "Ende")) : (kk.vorText || "weiter ▶"); $("#vor").disabled = this.i === n - 1 && !kk.weiter;
+    $("#info").textContent = n > 1 ? `${kk.titel} · Karte ${this.i + 1} von ${n}` : kk.titel; punkte();
+  }
+};
+
+"use strict";
+/* ===== Interaktive Karten ===== */
+const zuf = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const klickArr = (el, w, o = {}) => { const cw = o.zelle || 74, mx = Math.max(...w.filter(x => typeof x === "number"), 1); el.innerHTML = `<div class="arr"><div class="an">${o.name || "liste"}<span>Länge ${w.length}</span></div><div class="reihe" style="padding-left:2px">${w.map((x, i) => `<div class="sp" style="width:${cw}px">${o.balken ? `<div class="bk ${o.fertig && o.fertig(i) ? "fertig" : ""}" style="height:${8 + 110 * Math.max(0, x) / mx}px"></div>` : ""}<div class="ix">${i}</div><button class="ze wahl ${o.kl ? o.kl(i) : ""}" data-i="${i}" style="font-size:21px;border-radius:0;height:54px">${esc(x)}</button><div class="zg">${o.zg ? o.zg(i) : ""}</div></div>`).join("")}</div></div>`; };
+
+TYPEN.indextrainer = (k, el) => {
+  let w, f, serie = lade(k.id, 0), ok = 0, n = 0; const namen = ["Kati", "Can", "Max", "Celine", "John", "Mia", "Ali", "Lena"];
+  el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div><div class="haupt" style="flex-direction:column;gap:18px"><div class="ar"></div><div class="frage" style="align-self:stretch"><b class="fr"></b><div class="zeile" style="margin-top:12px"><input class="t" style="width:220px" autocomplete="off" autocapitalize="off" aria-label="Antwort"><button class="b p pr">✓ Prüfen</button><button class="b nx">Neue Frage</button></div><div class="erg" style="margin-top:10px"></div></div><div class="t2 st"></div></div>`;
+  const inp = $("input", el); const neu = () => {
+    const L = zuf(5, 8), text = Math.random() < .25; w = text ? namen.slice().sort(() => Math.random() - .5).slice(0, L) : Array.from({ length: L }, () => zuf(1, 60)); while (!text && new Set(w).size < L) w = w.map(() => zuf(1, 60));
+    const nm = text ? "gruppe" : "tipp", i = zuf(0, L - 1), j = zuf(0, L - 1), F = [
+      { f: `Welchen Wert hat <code>${nm}[${i}]</code>?`, r: w[i], e: `Am Index ${i} steht ${w[i]}. Achtung: Die Zählung beginnt bei 0.` },
+      { f: `An welchem Index steht ${text ? "„" + w[i] + "“" : "die " + w[i]}?`, r: i, e: `${w[i]} steht am Index ${i}, ist aber das ${i + 1}. Element.` },
+      { f: `Welchen Wert hat das <b>${i + 1}. Element</b>?`, r: w[i], e: `Das ${i + 1}. Element hat den Index ${i}.` },
+      { f: `Welchen Wert hat <code>${nm}.length</code>?`, r: L, e: `Das Array hat ${L} Elemente mit den Indizes 0 bis ${L - 1}.` },
+      { f: `Welches ist der <b>größte Index</b> von <code>${nm}</code>?`, r: L - 1, e: `Länge ${L}, also ist der größte Index ${L} − 1 = ${L - 1}.` },
+      { f: `Welchen Wert hat <code>${nm}[${nm}.length - 1]</code>?`, r: w[L - 1], e: `${nm}.length - 1 ist ${L - 1}. Das ist der letzte Index.` }];
+    if (!text) F.push({ f: `Welchen Wert hat <code>${nm}[${i}] + ${nm}[${j}]</code>?`, r: w[i] + w[j], e: `${w[i]} + ${w[j]} = ${w[i] + w[j]}. Es werden die Werte addiert, nicht die Indizes.` }, { f: `Welchen Wert hat <code>${nm}[${Math.min(i, L - 2)} + 1]</code>?`, r: w[Math.min(i, L - 2) + 1], e: `Erst wird der Index berechnet: ${Math.min(i, L - 2)} + 1 = ${Math.min(i, L - 2) + 1}.` });
+    f = F[zuf(0, F.length - 1)]; new Buehne($(".ar", el), { breite: 1000, zelle: 110 }).zeige({ v: { [nm]: { t: text ? "String[]" : "int[]", v: w } } }); $(".fr", el).innerHTML = f.f; inp.value = ""; $(".erg", el).textContent = ""; $(".pr", el).disabled = false;
+  };
+  const st = () => $(".st", el).textContent = `Richtig in Folge: ${ok}  ·  Bestwert: ${serie}  ·  Ziel: 6 in Folge`; $(".nx", el).onclick = neu;
+  const pr = () => { if (!inp.value.trim() || $(".pr", el).disabled) return; const r = inp.value.trim().toLowerCase().replace(/["„“]/g, "") === String(f.r).toLowerCase(), e = $(".erg", el); ok = r ? ok + 1 : 0; serie = Math.max(serie, ok); speichere(k.id, serie); if (serie >= 6) LG.fertig(); e.className = "erg " + (r ? "ok" : "bad"); e.textContent = (r ? "Richtig! " : `Nicht ganz: ${f.r}. `) + f.e; $(".pr", el).disabled = true; st(); };
+  $(".pr", el).onclick = pr; inp.onkeydown = e => { if (e.key === "Enter") $(".pr", el).disabled ? neu() : pr(); }; neu(); st();
+};
+
+/* Codezeilen antippen → Erklärung */
+TYPEN.codeklaer = (k, el) => {
+  el.innerHTML = kopfHtml(k) + `<div class="def">${k.def}</div><div class="haupt"><div class="links" style="flex:0 0 560px"><div class="cd"></div></div><div class="links"><div class="tip ek" style="font-size:18px;min-height:150px;padding:12px 16px"></div><div class="bu"></div>${k.sprich ? '<button class="b vl" style="margin-top:auto;align-self:flex-start">🔊 Anhören</button>' : ""}</div></div>`;
+  const cf = new Codefeld($(".cd", el), k.code, { breite: 560, max: 18, hoehe: 545 }), bu = new Buehne($(".bu", el), { breite: 530, zelle: 64 }), ges = new Set(); const zeig = z => { const e = k.erkl.find(x => z >= x.z[0] && z <= x.z[1]); if (!e) return; $$(".cz", el).forEach((d, i) => d.classList.toggle("an", i + 1 >= e.z[0] && i + 1 <= e.z[1])); $(".ek", el).innerHTML = e.t; bu.zeige({ v: e.v || {}, schreib: e.s || [] }); ges.add(e); if (ges.size === k.erkl.length) LG.fertig(); };
+  $$(".cz", el).forEach((d, i) => { d.style.cursor = "pointer"; d.onclick = () => zeig(i + 1); }); zeig(k.erkl[0].z[0]); if ($(".vl", el)) vorleser($(".vl", el), k);
+};
+
+/* Grenzwächter: Start, Vergleich und Grenze einstellen */
+TYPEN.grenz = (k, el) => {
+  const gef = new Set(lade(k.id, []));
+  el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div><div class="haupt"><div class="links" style="flex:0 0 480px"><div class="cfeld" style="font-size:17px;line-height:2.75;padding:4px 14px"><div>int i;</div><div>i = <select class="s a"><option>0</option><option>1</option></select>;</div><div>while (i <select class="s b"><option>&lt;</option><option>&lt;=</option></select> <select class="s c"><option>liste.length</option><option>liste.length - 1</option></select>)</div><div style="line-height:1.6">{<br>&nbsp;&nbsp;&nbsp;System.out.println(liste[i]);<br>&nbsp;&nbsp;&nbsp;i++;<br>}</div></div><button class="b p los">▶ Ausführen</button><div class="erg"></div><div class="t2 st"></div></div><div class="links"><div class="bu"></div><div class="kons"></div><div class="status2"></div><div class="la"></div></div></div>`;
+  const vor = "int[] liste = {7, 12, 25, 28, 33, 41};", bu = new Buehne($(".bu", el), { breite: 590 }), lf = new Lauf($(".la", el), (s, a) => { bu.zeige(s, a); $(".kons", el).innerHTML = konsText(s.aus || ""); $(".status2", el).textContent = s.z ? (s.art === "bed" ? `i ist ${s.v.i.v}. Die Bedingung ist ${s.wert ? "wahr" : "falsch"}.` : schrittText(s).replace(/ \(.*/, "")) : ""; }); const code = () => `int i;\ni = ${$(".a", el).value};\nwhile (i ${$(".b", el).value} ${$(".c", el).value})\n{\n   System.out.println(liste[i]);\n   i++;\n}`;
+  const st = () => $(".st", el).textContent = `Gefundene richtige Kombinationen: ${gef.size} von 2`; st(); bu.zeige(J.starte({ code: "", vor }).ende); let T; AUFRAEUMEN.push(() => clearTimeout(T));
+  const neu = () => { clearTimeout(T); $(".erg", el).textContent = ""; }; $$("select", el).forEach(s => s.onchange = neu);
+  $(".los", el).onclick = () => { neu(); const c = J.starte({ code: code(), vor, aufz: true }), aus = c.aus.trim().split("\n").filter(Boolean).length, a = $(".a", el).value === "0"; lf.setze(schnappschuesse(c)); let p = 0; const e = $(".erg", el);
+    const w = () => { if (++p < lf.sn.length) { lf.geh(p, true, true); T = setTimeout(w, 300); return; } const f = c.fehler, gut = !f && aus === 6; e.className = "erg " + (gut ? "ok" : "bad"); if (f) { bu.zeige(Object.assign({}, c.ende, { lies: [], schreib: [] })); $(".kons", el).innerHTML += `\n<span style="color:#ff9d8f">${esc(f.message)}</span>`; } e.textContent = f ? "Absturz! i ist über das Ende des Arrays hinausgelaufen." : gut ? "Alle 6 Elemente werden genau einmal ausgegeben." : `Kein Absturz, aber es fehlt etwas: ${!a ? "das erste Element" : ""}${!a && aus < 5 ? " und " : ""}${(a && aus < 6) || (!a && aus < 5) ? "das letzte Element" : ""}.`; if (gut) { gef.add($(".b", el).value); speichere(k.id, [...gef]); st(); if (gef.size > 1) LG.fertig(); } }; T = setTimeout(w, 300); };
+};
+
+/* Füll-Maschine */
+TYPEN.fuell = (k, el) => {
+  const S = lade(k.id, { l: 0, g: [] }); el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div><div class="haupt" style="flex-direction:column;gap:12px"><div class="zeile lv"></div><div><p class="t2">Ziel</p><div class="zi"></div></div><div class="cfeld" style="font-size:18px;line-height:1.5;padding:8px 14px">for (i = 0; i &lt; liste.length; i++)<br>{<br><span style="display:inline-flex;align-items:center;gap:6px">&nbsp;&nbsp;&nbsp;liste[i] = <input class="t" style="width:330px;display:inline-block" placeholder="Term mit i" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Term"> ; <button class="b p los" style="font-family:Arial">▶ Füllen</button></span><br>}</div><div><p class="t2">Dein Array</p><div class="me"></div></div><div class="zeile"><div class="erg" style="flex:1"></div><button class="b k tippb">💡 Tipp</button></div><div class="tip" hidden></div></div>`;
+  const inp = $("input", el); let T; AUFRAEUMEN.push(() => clearTimeout(T)); const reihe = (d, w, kl) => d.innerHTML = `<div class="arr"><div class="reihe" style="padding-left:2px">${w.map((x, i) => `<div class="sp" style="width:100px"><div class="ix">${i}</div><div class="ze ${kl ? kl(i) : ""}" style="font-size:20px">${x}</div></div>`).join("")}</div></div>`;
+  const neu = () => { const s = k.stufen[S.l]; $(".lv", el).innerHTML = k.stufen.map((x, i) => `<button class="b k ${S.g.includes(i) ? "richtig" : ""}" style="${i === S.l ? "box-shadow:inset 0 0 0 3px var(--hi)" : ""}" data-i="${i}">Stufe ${i + 1}${S.g.includes(i) ? " ✓" : ""}</button>`).join(""); $$(".lv button", el).forEach(b => b.onclick = () => { S.l = +b.dataset.i; inp.value = ""; speichere(k.id, S); neu(); }); reihe($(".zi", el), s.z); reihe($(".me", el), Array(10).fill(0)); $(".erg", el).textContent = ""; $(".tip", el).hidden = true; $(".tip", el).innerHTML = s.t; };
+  $(".tippb", el).onclick = () => $(".tip", el).hidden = !$(".tip", el).hidden; const los = () => { clearTimeout(T); const t = inp.value.trim().replace(/;$/, ""), e = $(".erg", el); if (!t) return toast("Gib zuerst einen Term ein, z. B. i + 1"); if (/;|=/.test(t)) { e.className = "erg bad"; e.textContent = "Nur ein Term, ohne = und Semikolon."; return; } const c = J.starte({ code: `for (int i = 0; i < liste.length; i++) { liste[i] = ${t}; }`, vor: "int[] liste = new int[10];" }); if (c.fehler) { e.className = "erg bad"; e.textContent = c.fehler.message; return; } const w = c.ende.v.liste.v, z = k.stufen[S.l].z; let p = 0; e.textContent = ""; const s = () => { p++; reihe($(".me", el), w.map((x, i) => i < p ? x : 0), i => i < p ? (w[i] === z[i] ? "gut" : "schl") : ""); if (p < 10) return T = setTimeout(s, 130); const ok = gleich(w, z); e.className = "erg " + (ok ? "ok" : "bad"); e.textContent = ok ? "Treffer! " + (S.l < k.stufen.length - 1 ? "Weiter mit der nächsten Stufe." : "") : `${w.filter((x, i) => x === z[i]).length} von 10 stimmen. Vergleiche den Startwert und den Abstand.`; if (ok && !S.g.includes(S.l)) { S.g.push(S.l); speichere(k.id, S); $$(".lv button", el)[S.l].classList.add("richtig"); if (S.g.length >= k.stufen.length) LG.fertig(); } }; s(); }; $(".los", el).onclick = los; inp.onkeydown = e => { if (e.key === "Enter") los(); }; neu();
+};
+
+/* Schreibtischtest: Variable nach jedem Durchlauf vorhersagen */
+TYPEN.schreibtisch = (k, el) => {
+  let w = k.start.slice(), sn, rows, cf, bu; el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div><div class="haupt"><div class="links" style="flex:0 0 420px"><div class="cd"></div><div class="zeile"><button class="b neu">🎲 Neue Zahlen</button><button class="b p pr">✓ Prüfen</button></div><div class="erg"></div><div class="status2"></div></div><div class="links"><p class="klein">Die Zahlen im Array kannst du ändern:</p><div class="ein zeile" style="gap:0"></div><div class="tab"></div><div class="la"></div><div class="bu"></div></div></div>`;
+  cf = new Codefeld($(".cd", el), k.code, { breite: 420 }); bu = new Buehne($(".bu", el), { breite: 640 }); const lf = new Lauf($(".la", el), (s, a) => { if (!s) return; bu.zeige(s, a); cf.zeige(s.z ? s : null); });
+  const rech = () => { const c = J.starte({ code: k.code, vor: "int[] liste;", init: { liste: w }, aufz: true }); sn = schnappschuesse(c); rows = sn.filter(s => s.art === "upd").map(s => ({ i: s.v.i.v - 1, m: s.v[k.variable].v })); };
+  const neu = () => { rech(); $(".ein", el).innerHTML = w.map((x, i) => `<input class="t" style="width:74px;text-align:center;border-radius:0;margin-left:-1px" inputmode="numeric" value="${x}" aria-label="liste ${i}">`).join(""); $$(".ein input", el).forEach((q, i) => q.onchange = () => { const n = parseInt(q.value, 10); if (Number.isFinite(n) && Math.abs(n) < 1e6) w[i] = n; neu(); });
+    $(".tab", el).innerHTML = `<table class="wt"><tr><th>i</th>${rows.map(r => `<th>${r.i}</th>`).join("")}</tr><tr><th>liste[i]</th>${rows.map(r => `<td>${w[r.i]}</td>`).join("")}</tr><tr><th>${k.variable}</th>${rows.map((r, i) => `<td class="e"><input inputmode="numeric" autocomplete="off" aria-label="${k.variable} ${i}"></td>`).join("")}</tr></table>`; $(".erg", el).textContent = ""; $(".la", el).hidden = $(".bu", el).hidden = true; cf.zeige(null); };
+  $(".neu", el).onclick = () => { w = w.map(() => zuf(-20, 60)); neu(); }; $(".pr", el).onclick = () => { const I = $$(".tab input", el); if (I.filter(x => x.value.trim()).length < 3) return toast("Fülle zuerst die Zeile aus."); let g = 0; I.forEach((x, i) => { const ok = x.value.trim() !== "" && Number(x.value) === rows[i].m; g += ok; x.parentNode.className = "e " + (ok ? "gut" : "schl"); }); const a = g === I.length, e = $(".erg", el); e.className = "erg " + (a ? "ok" : "bad"); e.textContent = a ? "Alles richtig!" : `${g} von ${I.length} richtig. Sieh dir den Ablauf rechts Schritt für Schritt an.`; $(".la", el).hidden = $(".bu", el).hidden = false; lf.setze(sn); if (a) LG.fertig(); }; neu();
+};
+
+/* Kartentisch: verdeckte Karten sortieren */
+TYPEN.kartentisch = (k, el) => {
+  let w, auf, v, t, fertig; const st = lade(k.id, { n: "" }); el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div><div class="haupt" style="flex-direction:column;gap:14px"><div class="ti zeile" style="gap:14px;justify-content:center;margin-top:8px;flex:none"></div><div class="zeile" style="justify-content:center"><button class="b p ta">⇄ Tauschen</button><button class="b zu2">Zudecken</button><button class="b p fe">Fertig sortiert?</button><button class="b ne">↺ Neu mischen</button></div><div class="t2 zl" style="text-align:center"></div><div class="erg" style="text-align:center"></div><p class="t2">Meine Methode – so, dass jemand anderes sie nachmachen kann:</p><textarea class="t notiz" style="height:120px;flex:none" placeholder="Zuerst …"></textarea></div>`;
+  const n = $(".notiz", el); n.value = st.n; n.oninput = () => { st.n = n.value; speichere(k.id, st); };
+  const mal = () => { $(".ti", el).innerHTML = w.map((x, i) => `<button class="sk ${fertig || auf.includes(i) ? "" : "zu"} ${auf.includes(i) ? "gew" : ""}" data-i="${i}" aria-label="Karte ${i}">${x}</button>`).join(""); $$(".sk", el).forEach(b => b.onclick = () => { if (fertig) return; const i = +b.dataset.i; if (auf.includes(i)) auf = auf.filter(x => x !== i); else { if (auf.length > 1) auf = []; auf.push(i); if (auf.length === 2) v++; } mal(); }); $(".ta", el).disabled = auf.length !== 2 || fertig; $(".zl", el).textContent = `Vergleiche: ${v}   ·   Vertauschungen: ${t}`; };
+  const neu = () => { w = [1, 2, 3, 4, 5, 6, 7, 8, 9]; for (let i = 8; i > 0; i--) { const j = zuf(0, i); [w[i], w[j]] = [w[j], w[i]]; } auf = []; v = t = 0; fertig = false; $(".erg", el).textContent = ""; mal(); };
+  $(".ta", el).onclick = () => { const [a, b] = auf; [w[a], w[b]] = [w[b], w[a]]; t++; mal(); }; $(".zu2", el).onclick = () => { auf = []; mal(); }; $(".ne", el).onclick = neu; $(".fe", el).onclick = () => { const ok = w.every((x, i) => x === i + 1), e = $(".erg", el); e.className = "erg " + (ok ? "ok" : "bad"); if (ok) { fertig = true; auf = []; mal(); LG.fertig(); e.textContent = `Sortiert – mit ${v} Vergleichen und ${t} Vertauschungen. Beschreibe jetzt deine Methode.`; } else e.textContent = "Noch nicht. Mindestens zwei Karten liegen falsch."; }; neu();
+};
+
+/* Sortier-Trainer: Verfahren von Hand ausführen */
+TYPEN.sorttrainer = (k, el) => {
+  const ST = [4, 39, 4, 0, 21, 8, 11]; let v = lade(k.id + "-v", 0), w, i, j, feh, P, f, gut = new Set(lade(k.id, [])); const NM = ["Selection Sort", "Bubble Sort", "Insertion Sort"];
+  el.innerHTML = kopfHtml(k) + `<div class="zeile" style="margin-bottom:8px">${NM.map((n, x) => `<button class="b vf" data-v="${x}">${n}</button>`).join("")}<span style="flex:1"></span><button class="b zf">🎲 Andere Zahlen</button><button class="b ne">↺ Neu</button></div><div class="aufg id"></div><div class="haupt"><div class="links" style="flex:0 0 600px"><div class="ar"></div><div class="t2 anw"></div><div class="zeile kn"></div><div class="erg"></div></div><div class="links" style="border-left:1px solid #ccd1d7;padding-left:14px"><p class="t2">Protokoll</p><div class="pr" style="overflow:auto;flex:1;min-height:0"></div></div></div>`;
+  const ID = ["<b>Idee:</b> Suche die <b>kleinste Zahl</b> im restlichen Array und tausche sie mit der Zahl am aktuellen Index. Der aktuelle Index beginnt bei 0 und wandert jeweils einen Platz weiter.", "<b>Idee:</b> Vergleiche die Zahl am aktuellen Index mit ihrem <b>rechten Nachbarn</b>. Ist sie größer, werden beide vertauscht. Danach rückt der Index weiter. Jeder Durchlauf endet einen Platz früher.", "<b>Idee:</b> Beginne mit der 2. Zahl. Schiebe jede Zahl so weit nach <b>links</b>, bis sie an der richtigen Stelle steht. Größere Zahlen rücken dabei nach rechts."];
+  const prot = (idx, h) => P.push({ w: w.slice(), idx, h }); const fertig = () => { f = true; if (feh === 0 || true) { gut.add(v); speichere(k.id, [...gut]); if (gut.size === 3) LG.fertig(); } };
+  const mal = () => {
+    $$(".vf", el).forEach((b, x) => { b.classList.toggle("p", x === v); b.textContent = NM[x] + (gut.has(x) ? " ✓" : ""); }); $(".id", el).innerHTML = ID[v]; const n = w.length;
+    klickArr($(".ar", el), w, { balken: true, zelle: 82, fertig: x => f || (v === 0 ? x < i : v === 1 ? x >= n - i : x < i), kl: x => f ? "fertig" : v === 1 ? (x === j || x === j + 1 ? "lies" : "") : x === i ? "schreib" : "", zg: x => f ? "" : v === 1 ? (x === j ? "▲<br>aktuell" : "") : x === i ? "▲<br>aktuell" : "" });
+    $(".anw", el).innerHTML = f ? `Fertig sortiert${feh ? ` – mit ${feh} ${feh === 1 ? "Fehler" : "Fehlern"}` : " – ohne Fehler!"}` : v === 0 ? `Tippe die <b>kleinste Zahl ab Index ${i}</b> an. Steht sie schon richtig, tippe sie dort an.` : v === 1 ? `Vergleiche ${w[j]} und ${w[j + 1]}: Muss getauscht werden?` : `Wohin gehört die <b>${w[i]}</b>? Tippe den Index an, an dem sie eingefügt wird (oder Index ${i}, wenn sie bleibt).`;
+    $(".kn", el).innerHTML = v === 1 && !f ? `<button class="b ja" style="min-width:140px">Tauschen</button><button class="b nein" style="min-width:140px">Nicht tauschen</button>` : ""; if ($(".ja", el)) { $(".ja", el).onclick = () => bub(true); $(".nein", el).onclick = () => bub(false); }
+    $$(".ar .ze", el).forEach(b => b.onclick = () => { if (f || v === 1) return; v === 0 ? sel(+b.dataset.i) : ins(+b.dataset.i); });
+    $(".pr", el).innerHTML = `<table class="wt kl"><tr><th>Nr.</th>${w.map((_, x) => `<th style="min-width:34px">${x}</th>`).join("")}<th>${["Index Min.", "aktuell", "eingefügt"][v]}</th></tr>${P.map((z, a) => `<tr><td>${a}</td>${z.w.map((x, b) => `<td style="min-width:34px;${z.h.includes(b) ? "background:#fff3b8" : ""}">${x}</td>`).join("")}<td>${z.idx}</td></tr>`).join("")}</table>`; $(".pr", el).scrollTop = 1e5;
+  };
+  const sag = (ok, t) => { const e = $(".erg", el); e.className = "erg " + (ok ? "ok" : "bad"); e.textContent = t; if (!ok) feh++; };
+  const sel = x => { if (x < i) return sag(false, "Dieser Bereich ist schon sortiert. Suche nur weiter rechts."); const m = Math.min(...w.slice(i)); if (w[x] !== m) return sag(false, `${w[x]} ist nicht das Minimum des Rests.`); [w[i], w[x]] = [w[x], w[i]]; prot(x, [i, x]); sag(true, x === i ? `${m} steht schon richtig.` : `Richtig: ${m} wird mit Index ${i} getauscht.`); i++; if (i >= w.length - 1) fertig(); mal(); };
+  const bub = ja => { const m = w[j] > w[j + 1]; if (ja !== m) { sag(false, m ? `${w[j]} ist größer als ${w[j + 1]}, also muss getauscht werden.` : `${w[j]} ist nicht größer als ${w[j + 1]}, also bleibt alles stehen.`); return; } if (m) [w[j], w[j + 1]] = [w[j + 1], w[j]]; prot(j, m ? [j, j + 1] : []); sag(true, "Richtig."); j++; if (j >= w.length - 1 - i) { j = 0; i++; sag(true, `Durchlauf ${i} beendet: Die letzten ${i} Zahlen stehen richtig.`); if (i >= w.length - 1) fertig(); } mal(); };
+  const ins = x => { let r = i; while (r > 0 && w[r - 1] > w[i]) r--; if (x !== r) return sag(false, x > i ? "Die Zahl wandert nur nach links." : `Nicht ganz. Links von der Stelle dürfen nur Zahlen stehen, die höchstens ${w[i]} sind, rechts davon nur größere.`); const z = w.splice(i, 1)[0]; w.splice(r, 0, z); prot(r, [r]); sag(true, r === i ? `${z} bleibt stehen.` : `Richtig: ${z} wird bei Index ${r} eingefügt, ${i - r} ${i - r === 1 ? "Zahl rückt" : "Zahlen rücken"} nach rechts.`); i++; if (i >= w.length) fertig(); mal(); };
+  const neu = z => { w = z ? Array.from({ length: 7 }, () => zuf(0, 50)) : ST.slice(); i = v === 2 ? 1 : 0; j = 0; feh = 0; P = []; f = false; prot("–", []); $(".erg", el).textContent = ""; mal(); }; $$(".vf", el).forEach(b => b.onclick = () => { v = +b.dataset.v; speichere(k.id + "-v", v); neu(); }); $(".ne", el).onclick = () => neu(); $(".zf", el).onclick = () => neu(true); neu();
+};
+
+/* Sortierrennen + echte Messreihe */
+const SORT = {
+  sel(a) { let v = 0; const n = a.length; for (let i = 0; i < n - 1; i++) { let m = i; for (let j = i + 1; j < n; j++) { v++; if (a[j] < a[m]) m = j; } const t = a[i]; a[i] = a[m]; a[m] = t; } return v; },
+  bub(a) { let v = 0; const n = a.length; for (let i = 0; i < n - 1; i++) for (let j = 0; j < n - i - 1; j++) { v++; if (a[j] > a[j + 1]) { const t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; } } return v; },
+  ins(a) { let v = 0; const n = a.length; for (let i = 1; i < n; i++) { const x = a[i]; let j = i - 1; while (j >= 0) { v++; if (x < a[j]) { a[j + 1] = a[j]; j--; } else break; } a[j + 1] = x; } return v; }
+};
+function* sorGen(art, a) { const n = a.length; let v = 0; if (art === "sel") for (let i = 0; i < n - 1; i++) { let m = i; for (let j = i + 1; j < n; j++) { v++; if (a[j] < a[m]) m = j; yield [v, j, m]; } [a[i], a[m]] = [a[m], a[i]]; } if (art === "bub") for (let i = 0; i < n - 1; i++) for (let j = 0; j < n - i - 1; j++) { v++; if (a[j] > a[j + 1]) [a[j], a[j + 1]] = [a[j + 1], a[j]]; yield [v, j, j + 1]; } if (art === "ins") for (let i = 1; i < n; i++) { let j = i; while (j > 0) { v++; const s = a[j - 1] > a[j]; if (s) [a[j], a[j - 1]] = [a[j - 1], a[j]]; yield [v, j - 1, j]; if (!s) break; j--; } } return v; }
+TYPEN.rennen = (k, el) => {
+  const A = [["sel", "Selection Sort", "#3F7FC1"], ["bub", "Bubble Sort", "#E07B2E"], ["ins", "Insertion Sort", "#1E9B46"]]; let T, M = {}, ab = false; AUFRAEUMEN.push(() => { clearInterval(T); ab = true; });
+  el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div><div class="haupt"><div class="links" style="flex:0 0 510px"><div class="zeile"><p class="t2" style="flex:1">Rennen mit 40 Zahlen</p><button class="b p st">▶ Start</button></div>${A.map(a => `<div><div class="zeile" style="font-size:15px"><b style="flex:1;color:${a[2]}">${a[1]}</b><span class="n-${a[0]}">0 Vergleiche</span></div><div class="b-${a[0]}" style="height:112px;display:flex;align-items:flex-end;gap:1px;border-bottom:1.5px solid #333"></div></div>`).join("")}</div><div class="links" style="border-left:1px solid #ccd1d7;padding-left:14px"><div class="zeile"><p class="t2" style="flex:1">Messreihe auf diesem Gerät</p><button class="b p me">Messen</button><button class="b um">Vergleiche</button></div><div class="tb"></div><div class="gr"></div></div></div>`;
+  let D; const mal = (a, d, q) => { $(".b-" + a, el).innerHTML = d.map((x, i) => `<div style="flex:1;height:${x * 2.6 + 4}px;background:${q && (i === q[1] || i === q[2]) ? "#FFD60A" : A.find(y => y[0] === a)[2]}"></div>`).join(""); if (q) $(".n-" + a, el).textContent = q[0] + " Vergleiche"; };
+  const neu = () => { D = Array.from({ length: 40 }, (_, i) => i + 1); for (let i = 39; i > 0; i--) { const j = zuf(0, i); [D[i], D[j]] = [D[j], D[i]]; } A.forEach(a => mal(a[0], D)); }; neu();
+  $(".st", el).onclick = () => { clearInterval(T); neu(); const L = A.map(a => { const d = D.slice(); return { a: a[0], d, g: sorGen(a[0], d), z: false, q: [0, -1, -1] }; }); T = setInterval(() => { for (const l of L) { if (l.z) continue; for (let i = 0; i < 2; i++) { const r = l.g.next(); if (r.done) { l.z = true; mal(l.a, l.d, [r.value, -1, -1]); $(".n-" + l.a, el).textContent = r.value + " Vergleiche ✓"; break; } l.q = r.value; } if (!l.z) mal(l.a, l.d, l.q); } if (L.every(l => l.z)) { clearInterval(T); } }, 25); };
+  const N = [1000, 2000, 4000, 8000, 16000, 32000]; let zeit = true; const fz = x => x === undefined ? "" : zeit ? (x.t < 9.95 ? x.t.toFixed(1).replace(".", ",") : Math.round(x.t)) + " ms" : x.v >= 1e6 ? (x.v / 1e6).toFixed(1).replace(".", ",") + " Mio." : x.v.toLocaleString("de-DE");
+  const tab = () => { $(".tb", el).innerHTML = `<table class="wt kl" style="width:100%"><tr><th>Länge</th>${A.map(a => `<th style="color:${a[2]}">${a[1]}</th>`).join("")}</tr>${N.map(n => `<tr><td>${n.toLocaleString("de-DE")}</td>${A.map(a => `<td>${fz((M[n] || {})[a[0]])}</td>`).join("")}</tr>`).join("")}</table>`; $(".um", el).textContent = zeit ? "Vergleiche zeigen" : "Zeit zeigen"; const W = 540, H = 235, P = A.map(a => N.filter(n => M[n] && M[n][a[0]]).map(n => [n, M[n][a[0]][zeit ? "t" : "v"]])), mx = Math.max(1e-9, ...P.flat().map(p => p[1])); $(".gr", el).innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}"><path d="M44 8V${H - 28}H${W - 6}" fill="none" stroke="#333"/>${N.slice(2).map(n => `<text x="${44 + n / 32000 * (W - 70)}" y="${H - 11}" font-size="13" text-anchor="middle">${n / 1000}k</text>`).join("")}<text x="${W - 6}" y="${H - 33}" font-size="12" text-anchor="end">Länge der Liste</text><text x="50" y="16" font-size="13">${zeit ? "Zeit" : "Vergleiche"}</text>${P.map((p, i) => p.length ? `<polyline fill="none" stroke="${A[i][2]}" stroke-width="2.5" ${i === 1 && !zeit ? 'stroke-dasharray="7 6"' : ""} points="${p.map(q => `${44 + q[0] / 32000 * (W - 70)},${H - 28 - q[1] / mx * (H - 50)}`).join(" ")}"/>${p.map(q => `<circle cx="${44 + q[0] / 32000 * (W - 70)}" cy="${H - 28 - q[1] / mx * (H - 50)}" r="4" fill="${A[i][2]}"/>`).join("")}` : "").join("")}</svg>`; }; tab(); $(".um", el).onclick = () => { zeit = !zeit; tab(); };
+  $(".me", el).onclick = async () => { const b = $(".me", el); b.disabled = true; b.textContent = "misst …"; M = {}; for (const n of N) { const d = Int32Array.from({ length: n }, () => zuf(-100, 100)); for (const a of A) { await new Promise(r => setTimeout(r, 30)); if (ab) return; const x = d.slice(), t = performance.now(), v = SORT[a[0]](x); (M[n] = M[n] || {})[a[0]] = { t: performance.now() - t, v }; tab(); } } b.disabled = false; b.textContent = "Neu messen"; LG.fertig(); };
+};
+
+/* Wie oft wird welche Zeile ausgeführt? */
+TYPEN.zaehler = (k, el) => {
+  let n = 5, w = 0; el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div><div class="haupt"><div class="links" style="flex:0 0 650px"><div class="zeile">${k.programme.map((p, i) => `<button class="b pw" data-i="${i}">${p.n}</button>`).join("")}</div><div class="cd"></div><div class="regler"><b>n = <span class="n"></span></b><input type="range" min="2" max="40" aria-label="Länge n"></div></div><div class="links"><div class="gr"></div><div class="txt be"></div></div></div>`; const r = $("input", el); r.value = n; const Z = {}; const zahl = (p, m) => { const q = p + "," + m; if (!Z[q]) { const c = J.starte({ code: k.programme[p].code, vor: "int[] liste;", init: { liste: Array.from({ length: m }, (_, i) => m - i) } }); Z[q] = c.zeilen; } return Z[q]; };
+  const su = (p, m) => zahl(p, m)[k.programme[p].kern] || 0; const mal = () => { $(".n", el).textContent = n; $$(".pw", el).forEach((b, i) => b.classList.toggle("p", i === w)); const cf = new Codefeld($(".cd", el), k.programme[w].code, { breite: 570, max: 14.5 }), z = zahl(w, n); $$(".cz", el).forEach((d, i) => { const e = Object.entries(z).filter(([q]) => parseInt(q, 10) === i + 1 && !q.endsWith("d")).map(([q, a]) => ({ i: "Start", b: "Bed.", u: "Änd.", a: "" }[q.replace(/\d/g, "")] + " " + a + "×").trim()); if (e.length) d.insertAdjacentHTML("beforeend", `<span class="wahr" style="background:#e6effa;color:#1a4fa0;font-size:12.5px;padding:0 7px">${e.join(" · ")}</span>`); if (i + 1 === parseInt(k.programme[w].kern, 10)) d.classList.add("frei"); });
+    const W = 430, H = 320, mx = su(1, 40), P = p => Array.from({ length: 39 }, (_, i) => `${46 + (i + 2) / 40 * (W - 70)},${H - 30 - su(p, i + 2) / mx * (H - 50)}`).join(" "); const y = su(w, n); $(".gr", el).innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}"><path d="M46 8V${H - 30}H${W - 6}" fill="none" stroke="#333"/><text x="52" y="18" font-size="14">Ausführungen der gelben Zeile</text>${[10, 20, 30, 40].map(m => `<text x="${46 + m / 40 * (W - 70)}" y="${H - 12}" font-size="13" text-anchor="middle">${m}</text>`).join("")}<text x="${W - 4}" y="${H - 34}" font-size="13" text-anchor="end">n</text><polyline fill="none" stroke="#3F7FC1" stroke-width="2.5" points="${P(0)}"/><polyline fill="none" stroke="#E07B2E" stroke-width="2.5" points="${P(1)}"/><circle cx="${46 + n / 40 * (W - 70)}" cy="${H - 30 - y / mx * (H - 50)}" r="7" fill="#FFD60A" stroke="#333"/></svg>`;
+    const h = Math.max(2, Math.floor(n / 2)); $(".be", el).innerHTML = `<p>Bei n = ${n} läuft die gelbe Zeile <b>${y.toLocaleString("de-DE")}-mal</b>. Bei doppelter Länge (n = ${2 * n}) sind es <b>${su(w, 2 * n).toLocaleString("de-DE")}</b>, also etwa <b>${(su(w, 2 * n) / y).toFixed(1).replace(".", ",")}-mal</b> so viele.</p><p class="klein">Blau: eine Schleife. Orange: zwei verschachtelte Schleifen.</p>`; };
+  const ges = new Set(); r.oninput = () => { n = +r.value; mal(); }; $$(".pw", el).forEach((b, i) => b.onclick = () => { w = i; ges.add(i); if (ges.has(1)) LG.fertig(); mal(); }); mal();
+};
+
+/* Schachbrett: Index-Paare */
+TYPEN.schach = (k, el) => {
+  const S = [[14, 12, 13, 15, 16, 13, 12, 14], Array(8).fill(11), ...Array.from({ length: 4 }, () => Array(8).fill(0)), Array(8).fill(1), [4, 2, 3, 5, 6, 3, 2, 4]], F = { 0: "", 1: "♙", 2: "♘", 3: "♗", 4: "♖", 5: "♕", 6: "♔", 11: "♟\uFE0E", 12: "♞", 13: "♝", 14: "♜", 15: "♛", 16: "♚" }, N = { 0: "leeres Feld", 1: "Bauer (weiß)", 2: "Springer (weiß)", 3: "Läufer (weiß)", 4: "Turm (weiß)", 5: "Dame (weiß)", 6: "König (weiß)", 11: "Bauer (schwarz)", 12: "Springer (schwarz)", 13: "Läufer (schwarz)", 14: "Turm (schwarz)", 15: "Dame (schwarz)", 16: "König (schwarz)" }; let sel = [4, 0], z = false, q = null, ok = 0;
+  el.innerHTML = kopfHtml(k) + `<div class="def">${k.def}</div><div class="haupt"><div class="links" style="flex:0 0 500px"><table class="schach"></table></div><div class="links"><div class="zeile"><button class="b za"></button><button class="b p qu">Übung starten</button>${k.sprich ? '<button class="b vl">🔊 Anhören</button>' : ""}</div><div class="frage in" style="min-height:130px"></div><div class="erg"></div><div class="txt">${k.rechts}</div></div></div>`; if ($(".vl", el)) vorleser($(".vl", el), k);
+  const mal = () => { $(".schach", el).innerHTML = `<tr><th></th>${[0, 1, 2, 3, 4, 5, 6, 7].map(x => `<th>${x}</th>`).join("")}<th>x</th></tr>` + S.map((r, y) => `<tr><th>${y}</th>${r.map((f, x) => `<td data-x="${x}" data-y="${y}" class="${(x + y) % 2 ? "d" : "h"} ${z ? "zahl" : ""} ${sel && sel[0] === x && sel[1] === y ? "an" : ""}">${z ? f : F[f]}</td>`).join("")}</tr>`).join("") + "<tr><th>y</th></tr>"; $(".za", el).textContent = z ? "Figuren zeigen" : "Zahlen zeigen"; $(".in", el).innerHTML = q ? `<b>Tippe das Feld <code>schachbrett[${q[0]}][${q[1]}]</code> an.</b><div class="klein" style="margin-top:6px">Richtig in Folge: ${ok} von 5</div>` : `<code style="font-size:21px">schachbrett[${sel[0]}][${sel[1]}]</code><div style="margin-top:8px">Spalte x = ${sel[0]}, Zeile y = ${sel[1]}<br>Wert <b>${S[sel[1]][sel[0]]}</b>: ${N[S[sel[1]][sel[0]]]}</div>`; $$("td", el).forEach(t => t.onclick = () => klick(+t.dataset.x, +t.dataset.y)); };
+  const frage = () => { do q = [zuf(0, 7), zuf(0, 7)]; while (q[0] === q[1]); sel = null; }; const klick = (x, y) => { const e = $(".erg", el); if (q) { const r = x === q[0] && y === q[1]; e.className = "erg " + (r ? "ok" : "bad"); e.textContent = r ? "Richtig!" : `Das war schachbrett[${x}][${y}].${x === q[1] && y === q[0] ? " Du hast x und y vertauscht." : ""}`; ok = r ? ok + 1 : 0; if (r) { if (ok >= 5) { LG.fertig(); e.textContent = "Fünf richtige in Folge – geschafft!"; q = null; ok = 0; sel = [x, y]; } else frage(); } } else sel = [x, y]; mal(); }; $(".za", el).onclick = () => { z = !z; mal(); }; $(".qu", el).onclick = () => { ok = 0; frage(); $(".erg", el).textContent = ""; mal(); }; mal();
+};
+
+/* Muster-Maler */
+TYPEN.muster = (k, el) => {
+  el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div><div class="haupt"><div class="links" style="flex:0 0 560px"><div class="cfeld" style="font-size:16px;line-height:1.5;padding:8px 14px">for (y = 0; y &lt; 10; y++)<br>{<br>&nbsp;&nbsp;&nbsp;for (x = 0; x &lt; 10; x++)<br>&nbsp;&nbsp;&nbsp;{<br><span style="display:inline-flex;align-items:center;gap:6px">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tabelle[x][y] = <input class="t" style="width:250px" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Term"> ;</span><br>&nbsp;&nbsp;&nbsp;}<br>}</div><div class="zeile"><button class="b p los">▶ Malen</button><span class="klein">Werte 0 (schwarz) bis 99 (magenta), sonst rot</span></div><p class="t2">Zum Ausprobieren</p><div class="bsp">${k.beispiele.map(b => `<button data-t="${esc(b)}">${esc(b)}</button>`).join("")}</div><p class="t2">Zielmuster: Finde einen passenden Term</p><div class="zeile zl"></div><div class="erg"></div></div><div class="links"><div class="bu"></div></div></div>`;
+  const inp = $("input", el), S = new Set(lade(k.id, [])), bu = new Buehne($(".bu", el), { breite: 500, feld: 42, farben: true }), rech = t => J.starte({ code: `int x, y; for (y = 0; y < 10; y++) { for (x = 0; x < 10; x++) { tabelle[x][y] = ${t}; } }`, vor: "int[][] tabelle = new int[10][10];" }); let T; AUFRAEUMEN.push(() => clearInterval(T)); const Z = k.ziele.map(z => rech(z.t).ende.v.tabelle.v);
+  const mini = () => { $(".zl", el).innerHTML = Z.map((z, i) => `<div style="text-align:center"><div style="display:grid;grid-template-columns:repeat(10,9px);border:3px solid ${S.has(i) ? "var(--ok)" : "#888"}">${Array.from({ length: 100 }, (_, q) => `<i style="width:9px;height:9px;background:${farbe(z[q % 10][Math.floor(q / 10)])}"></i>`).join("")}</div><span class="klein">${"ABCD"[i]}${S.has(i) ? " ✓" : ""}</span></div>`).join(""); }; mini();
+  const los = () => { clearInterval(T); const t = inp.value.trim().replace(/;$/, ""), e = $(".erg", el); e.textContent = ""; if (!t) return toast("Gib zuerst einen Term mit x und y ein."); if (/;|[^=!<>]=[^=]/.test(t)) { e.className = "erg bad"; e.textContent = "Nur ein Term, ohne = und Semikolon."; return; } const c = rech(t); if (c.fehler) { e.className = "erg bad"; e.textContent = c.fehler.message; return; } const w = c.ende.v.tabelle.v, l = w.map(s => s.map(() => 0)); let p = 0; T = setInterval(() => { for (let q = 0; q < 2 && p < 100; q++, p++) l[p % 10][Math.floor(p / 10)] = w[p % 10][Math.floor(p / 10)]; const m = p - 1; bu.zeige({ v: { tabelle: { t: "int[][]", v: l } }, schreib: p < 100 ? [{ n: "tabelle", i: [m % 10, Math.floor(m / 10)] }] : [] }); if (p >= 100) { clearInterval(T); const i = Z.findIndex(z => gleich(w, z)); if (i >= 0) { S.add(i); speichere(k.id, [...S]); mini(); e.className = "erg ok"; e.textContent = `Zielmuster ${"ABCD"[i]} getroffen!`; if (S.size === Z.length) LG.fertig(); } } }, 30); };
+  $(".los", el).onclick = los; inp.onkeydown = e => { if (e.key === "Enter") los(); }; $$(".bsp button", el).forEach(b => b.onclick = () => { inp.value = b.dataset.t; los(); }); bu.zeige(J.starte({ code: "", vor: "int[][] tabelle = new int[10][10];" }).ende);
+};
+
+/* Startseite und Quellen */
+TYPEN.uebersicht = (k, el) => {
+  el.innerHTML = kopfHtml(k) + `<div class="def">${k.def}</div><p style="font-size:16px;margin:8px 0 4px">${k.text}</p><div class="uebersicht drei">${k.links.map(l => { const n = new Set(lade(l.id + "-erl", [])).size; return `<a href="${l.h}" class="${l.exp ? "exp" : ""}"><b>${l.t}</b>${l.exp ? ' <span class="badge">freiwillig</span>' : ""}<span>${l.s}</span>${n ? `<span class="fs">${n >= l.n ? "✓ fertig" : `${n} von ${l.n}`}</span>` : ""}</a>`; }).join("")}</div><div class="zeile" style="margin-top:auto"><span class="quelle" style="flex:1;text-align:left">${k.quelle}</span><button class="b k ls">Meinen Fortschritt löschen</button></div>`;
+  $(".ls", el).onclick = () => { if (!confirm("Alle Antworten und den Fortschritt auf diesem Gerät löschen?")) return; try { Object.keys(localStorage).filter(x => x.startsWith(SPEICHER)).forEach(x => localStorage.removeItem(x)); } catch (e) {} location.reload(); };
+};
+TYPEN.quellen = (k, el) => { el.innerHTML = kopfHtml(k) + `<div class="haupt"><div class="links"><div class="txt">${k.a}</div></div><div class="links"><div class="txt">${k.b}</div></div></div>`; };
+
+/* ===== Inhalt ===== */
+const zahlenAus = soll => c => { const a = (c.aus.match(/-?\d+(\.\d+)?/g) || []).map(Number); return gleich(a, soll) ? true : `Auf der Konsole erwartet: <code>${soll.join(" ")}</code><br>bekommen: <code>${a.join(" ") || "(keine Zahlen)"}</code>`; };
+const L10 = "int[] liste = new int[10];", G10 = "<code>int[] liste = new int[10];</code> – Schreibe nur die Methode.";
+const NUR_FOR = { re: /\bfor\b/, t: "Löse die Aufgabe mit einer for-Schleife." }, NUR_WHILE = { re: /\bwhile\b/, t: "Löse die Aufgabe mit einer while-Schleife." };
+const METH = n => ({ re: new RegExp("\\b" + n + "\\s*\\("), t: `Die Methode soll ${n} heißen. Schreibe den Methodenkopf mit auf.` });
+
+const KO = "double kontostand = 100.0;", GK = "<code>double kontostand = 100.0;</code>", hat = (c, x) => c.aus.replace(/,/g, ".").includes(x);
+const KURS = { id: "k10", titel: "Exkurs: Die Konsole", zurueck: "index.html", weiter: "index.html", weiterText: "zur Übersicht ▶", karten: [
+{ id: "x1", typ: "theorie", titel: "Grundlagen: Benutzerschnittstelle Konsole", def: "Die <b>Konsole</b> ist ein Textfenster. Das Programm schreibt Text (<b>Ausgabe</b>), der Benutzer tippt Text ein (<b>Eingabe</b>). Der Teil eines Programms, der mit dem Benutzer spricht, heißt <b>Benutzerschnittstelle</b>.",
+  links: [{ html: "<div class='kons' style='font-size:17px'>Wie viel möchten Sie abheben? <span class='cur'>30</span>\nSie haben 30.0 Euro abgehoben.\nKontostand: 70.0 Euro</div>" }, { html: "<table class='wt kl' style='font-size:16px;margin-top:4px'><tr><th>Befehl</th><th>Wirkung</th></tr><tr><td class='li'><code>System.out.print(…)</code></td><td class='li'>schreibt Text, <b>ohne</b> neue Zeile</td></tr><tr><td class='li'><code>System.out.println(…)</code></td><td class='li'>schreibt Text, <b>mit</b> neuer Zeile</td></tr><tr><td class='li'><code>Console.readInt()</code></td><td class='li'>liest eine ganze Zahl</td></tr><tr><td class='li'><code>Console.readDouble()</code></td><td class='li'>liest eine Kommazahl</td></tr><tr><td class='li'><code>Console.readString()</code></td><td class='li'>liest ein einzelnes Wort</td></tr><tr><td class='li'><code>Console.readln()</code></td><td class='li'>liest eine ganze Zeile</td></tr></table>" }],
+  rechts: "<p class='t2'>Merke dir</p><ul><li>Ein <b>+</b> zwischen Texten hängt sie aneinander.</li><li>Das Ergebnis eines read-Befehls speicherst du <b>einmal</b> in einer Variablen. Jeder weitere Aufruf wartet auf eine neue Eingabe.</li></ul><p class='t2'>Wörter unterscheiden</p><p><b>eingeben:</b> Der Benutzer tippt.<br><b>ausgeben:</b> Das Programm schreibt auf die Konsole.<br><b>übergeben:</b> Eine Methode bekommt einen Parameter.<br><b>zurückgeben:</b> Eine Methode liefert einen Wert.</p>",
+  sprich: ["Die Konsole ist ein Textfenster. Das Programm schreibt etwas, und der Benutzer antwortet mit der Tastatur.", "Mit print und print line gibst du Text aus. Mit den read-Befehlen liest du Eingaben ein.", "Speichere eine Eingabe immer in einer Variablen, bevor du mit ihr weiterarbeitest."] },
+{ id: "x2", typ: "code", lab: true, titel: "Aufgabe K.1: Der Geldautomat", aufgabe: "<b>Führe das Programm aus</b> und gib verschiedene Beträge ein, auch −50 und 500. <b>Erweitere es dann:</b> Ein Betrag, der nicht positiv ist oder den Kontostand übersteigt, führt zu einer Fehlermeldung und wird nicht abgehoben. Am Ende wird immer der Kontostand ausgegeben.", gegeben: GK, vor: KO, ruf: "conAbheben();", muss: [METH("conAbheben")],
+  vorgabe: `public void conAbheben()\n{\n   double betrag;\n   System.out.print("Wie viel möchten Sie abheben? ");\n   betrag = Console.readDouble();\n   kontostand = kontostand - betrag;\n   System.out.println("Kontostand: " + kontostand);\n}`, tests: [{ n: "30 abheben", ein: ["30"], soll: { kontostand: 70 }, pruef: c => hat(c, "70") || "Der neue Kontostand fehlt in der Ausgabe." }, { n: "−50 abheben: nicht möglich", ein: ["-50"], soll: { kontostand: 100 }, pruef: c => hat(c, "100") || "Der Kontostand soll auch nach einem Fehler ausgegeben werden." }, { n: "500 abheben: nicht möglich", ein: ["500"], soll: { kontostand: 100 }, pruef: c => hat(c, "100") || "Der Kontostand soll auch nach einem Fehler ausgegeben werden." }, { n: "alles abheben", ein: ["100"], soll: { kontostand: 0 } }],
+  hilfe: "<p class='t2'>Kette aus if und else</p><pre>if (Fall 1)\n{\n   Fehlermeldung 1\n}\nelse if (Fall 2)\n{\n   Fehlermeldung 2\n}\nelse\n{\n   alles in Ordnung\n}</pre>", tipp: "Der letzte else-Teil läuft nur, wenn alle Fehler ausgeschlossen sind.",
+  loesung: `public void conAbheben()\n{\n   double betrag;\n   System.out.print("Wie viel möchten Sie abheben? ");\n   betrag = Console.readDouble();\n   if (betrag <= 0)\n   {\n      System.out.println("Der Betrag muss positiv sein.");\n   }\n   else if (betrag > kontostand)\n   {\n      System.out.println("Der Kontostand reicht nicht aus.");\n   }\n   else\n   {\n      kontostand = kontostand - betrag;\n   }\n   System.out.println("Kontostand: " + kontostand);\n}`, erklaerung: "<p>Zuerst werden alle Fehler abgefangen. Die letzte Ausgabe steht <b>nach</b> der ganzen Kette und läuft deshalb immer.</p>" },
+{ id: "x3", typ: "code", titel: "Aufgabe K.2: Einzahlen", aufgabe: "Schreibe die Methode <code>conEinzahlen()</code>. Der Benutzer gibt einen Betrag ein. <b>Ist er positiv, wird er eingezahlt</b>, sonst gibt es eine Fehlermeldung. Danach wird der Kontostand ausgegeben.", gegeben: GK, vor: KO, ruf: "conEinzahlen();", vorgabe: "public void conEinzahlen()\n{\n   \n}", muss: [METH("conEinzahlen")], tests: [{ n: "25,50 einzahlen", ein: ["25.5"], soll: { kontostand: 125.5 }, pruef: c => hat(c, "125.5") || "Der neue Kontostand fehlt in der Ausgabe." }, { n: "−10 einzahlen: nicht möglich", ein: ["-10"], soll: { kontostand: 100 } }], tipp: "Nimm die Methode zum Abheben als Vorbild. Welche Prüfung fällt weg?", loesung: `public void conEinzahlen()\n{\n   double betrag;\n   System.out.print("Wie viel möchten Sie einzahlen? ");\n   betrag = Console.readDouble();\n   if (betrag <= 0)\n   {\n      System.out.println("Der Betrag muss positiv sein.");\n   }\n   else\n   {\n      kontostand = kontostand + betrag;\n   }\n   System.out.println("Kontostand: " + kontostand);\n}`, erklaerung: "<p>Beim Einzahlen gibt es nur einen Fehlerfall, deshalb reicht ein einfaches if-else.</p>" },
+{ id: "x4", typ: "offen", titel: "Aufgabe K.3: Snackautomat in BlueJ", aufgabe: "Die Klasse <b>Produkt</b> ist in der BlueJ-Vorlage fertig. <b>Programmiere die Klasse SnackAutomat</b> mit zwei Produkten. Notiere rechts deinen Plan oder deinen Code.", links: "<ol type='a'><li><b>Konstruktor:</b> erzeugt die Produkte p1 und p2 mit je einem Namen.</li><li><b>conWartung():</b> fragt für beide Produkte, wie viel nachgefüllt wird und wie hoch der neue Preis ist.</li><li><b>conVerkauf():</b> zeigt beide Produkte mit Preis, fragt nach der Nummer (1 oder 2) und dem eingeworfenen Geld. Dann wird ein Stück ausgegeben und das Wechselgeld genannt. Ist das Produkt ausverkauft, gibt es eine Meldung.</li></ol><p><b>Warum zwei Klassen?</b> Produkt verwaltet die Daten, SnackAutomat spricht mit dem Benutzer. So könnte man später eine Handy-Oberfläche bauen, ohne Produkt zu ändern.</p><p>Vorlage „Exkurs Snackautomat“: <a href='BlueJ-Vorlagen.zip' download>BlueJ-Vorlagen herunterladen (ZIP)</a></p>", tipp: "Speichere das gewählte Produkt in einer Variablen vom Typ Produkt. Dann brauchst du den Verkauf nur einmal zu programmieren.", loesung: `<p>Kern von <code>conVerkauf()</code>. Die ganze Klasse hat deine Lehrkraft.</p><pre>Produkt p;\nif (nummer == 1)\n{\n   p = p1;\n}\nelse\n{\n   p = p2;\n}\n\nif (p.getAnzahl() == 0)\n{\n   System.out.println("Leider ausverkauft.");\n}\nelse\n{\n   System.out.print("Bitte Geld einwerfen: ");\n   geld = Console.readDouble();\n   if (geld < p.getPreis())\n   {\n      System.out.println("Das reicht nicht.");\n   }\n   else\n   {\n      p.verkaufen();\n      System.out.println("Wechselgeld: " + (geld - p.getPreis()));\n   }\n}</pre>` }
+] };
+
+Lehrgang.start(KURS);
+</script>
+</body>
+</html>
